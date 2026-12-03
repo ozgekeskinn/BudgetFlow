@@ -1,0 +1,16 @@
+<aside class="sidebar">
+  <nav class="sidebar__nav">
+    <h2 class="sidebar__title">{{ menuTitle }}</h2>
+    <ul class="sidebar__menu">
+      @for (menuItem of menuItems; track menuItem.id) {
+        <li class="sidebar__item">
+          <span class="sidebar__label">{{ menuItem.label }}</span>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <footer class="sidebar__footer">
+    <p class="sidebar__version">BudgetFlow · {{ appVersion }}</p>
+  </footer>
+</aside>

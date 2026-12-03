@@ -1,0 +1,20 @@
+<header class="header">
+  <div class="header__brand">
+    <div class="header__logo" aria-hidden="true">BF</div>
+
+    <div class="header__brand-info">
+      <h1 class="header__title">{{ appName }}</h1>
+      <p class="header__description">{{ appDescription }}</p>
+    </div>
+  </div>
+
+  <div class="header__user">
+    <div class="header__avatar" aria-hidden="true">
+      {{ userName.charAt(0).toUpperCase() }}
+    </div>
+
+    <p class="header__welcome">
+      Hoş geldin, <strong>{{ userName }}</strong>!
+    </p>
+  </div>
+</header>
