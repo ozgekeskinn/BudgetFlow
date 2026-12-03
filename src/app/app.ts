@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { MainLayout } from './layouts/main-layout/main-layout';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [MainLayout],
+  imports: [RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

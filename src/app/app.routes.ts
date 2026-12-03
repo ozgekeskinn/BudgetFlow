@@ -1,3 +1,64 @@
 import { Routes } from '@angular/router';
+import { MainLayout } from './layouts/main-layout/main-layout';
+import { Dashboard } from './pages/dashboard/dashboard';
+import { Transactions } from './pages/transactions/transactions';
+import { TransactionForm } from './pages/transaction-form/transaction-form';
+import { Budgets } from './pages/budgets/budgets';
+import { Goals } from './pages/goals/goals';
+import { Users } from './pages/users/users';
+import { Settings } from './pages/settings/settings';
+import { Login } from './pages/login/login';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: 'login',
+    component: Login,
+  },
+  {
+    path: '',
+    component: MainLayout,
+    children: [
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full',
+      },
+      {
+        path: 'dashboard',
+        component: Dashboard,
+      },
+      {
+        path: 'transactions',
+        component: Transactions,
+      },
+      {
+        path: 'transactions/add',
+        component: TransactionForm,
+      },
+      {
+        path: 'transactions/edit/:id',
+        component: TransactionForm,
+      },
+      {
+        path: 'budgets',
+        component: Budgets,
+      },
+      {
+        path: 'goals',
+        component: Goals,
+      },
+      {
+        path: 'users',
+        component: Users,
+      },
+      {
+        path: 'settings',
+        component: Settings,
+      },
+    ],
+  },
+  {
+    path: '**',
+    redirectTo: 'dashboard',
+  },
+];

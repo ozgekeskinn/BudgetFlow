@@ -6,4 +6,7 @@ import { Component } from '@angular/core';
   styleUrl: './transactions.css',
   templateUrl: './transactions.html',
 })
-export class Transactions {}
+export class Transactions {
+  pageTitle: string = 'İşlemlerim';
+  pageDescription: string = 'Gelir ve gider kayıtlarını görüntüle ve yönet.';
+}

@@ -1,1 +1,14 @@
-<p>transaction-form works!</p>
+<section class="page transaction-form">
+  <header class="page__header transaction-form__header">
+    <h2 class="page__title transaction-form__title">
+      {{ pageTitle }}
+    </h2>
+    <p class="page__description transaction-form__description">
+      {{ pageDescription }}
+    </p>
+  </header>
+
+  @if (isEditMode) {
+    <p class="transaction-form__edit-info">Düzenlenecek işlem ID'si: {{ transactionId }}</p>
+  }
+</section>

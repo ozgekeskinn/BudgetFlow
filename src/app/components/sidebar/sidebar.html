@@ -4,7 +4,14 @@
     <ul class="sidebar__menu">
       @for (menuItem of menuItems; track menuItem.id) {
         <li class="sidebar__item">
-          <span class="sidebar__label">{{ menuItem.label }}</span>
+          <a
+            class="sidebar__link"
+            [routerLink]="menuItem.path"
+            routerLinkActive="sidebar__link--active"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            {{ menuItem.label }}
+          </a>
         </li>
       }
     </ul>

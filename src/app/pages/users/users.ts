@@ -6,4 +6,7 @@ import { Component } from '@angular/core';
   styleUrl: './users.css',
   templateUrl: './users.html',
 })
-export class Users {}
+export class Users {
+  pageTitle: string = 'API Kullanıcıları';
+  pageDescription: string = 'API üzerinden alınan kullanıcı verilerini görüntüle.';
+}

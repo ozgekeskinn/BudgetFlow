@@ -11,8 +11,8 @@
 
   flex: 1;
   width: 250px;
-
   padding: 24px 16px;
+
   background-color: #ffffff;
   border-right: 1px solid #e2e8f0;
 }
@@ -44,6 +44,10 @@
 }
 
 .sidebar__item {
+  margin: 0;
+}
+
+.sidebar__link {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -51,12 +55,33 @@
   padding: 12px 14px;
   border-radius: 8px;
 
-  color: #475569;
-}
-
-.sidebar__label {
   font-size: 14px;
   font-weight: 500;
+  color: #475569;
+
+  text-decoration: none;
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.sidebar__link:hover {
+  background-color: #f1f5f9;
+  color: #2563eb;
+}
+
+.sidebar__link:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.sidebar__link--active,
+.sidebar__link--active:hover {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 600;
 }
 
 .sidebar__footer {

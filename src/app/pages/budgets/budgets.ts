@@ -6,4 +6,7 @@ import { Component } from '@angular/core';
   styleUrl: './budgets.css',
   templateUrl: './budgets.html',
 })
-export class Budgets {}
+export class Budgets {
+  pageTitle: string = 'Bütçelerim';
+  pageDescription: string = 'Aylık harcama limitlerini belirle ve takip et.';
+}

@@ -6,4 +6,7 @@ import { Component } from '@angular/core';
   styleUrl: './settings.css',
   templateUrl: './settings.html',
 })
-export class Settings {}
+export class Settings {
+  pageTitle: string = 'Ayarlar';
+  pageDescription: string = 'Uygulama ve kullanıcı tercihlerini yönet.';
+}
