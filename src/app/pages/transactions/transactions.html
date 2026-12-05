@@ -7,4 +7,72 @@
       {{ pageDescription }}
     </p>
   </header>
+
+  <section class="transactions__filters">
+    <h3 class="transactions__filters-title">İşlem filtreleri</h3>
+    <div class="transactions__filter-group">
+      <div class="transactions__filter-field">
+        <label for="transaction-type-filter" class="transactions__filter-label">İşlem türü</label>
+        <select
+          id="transaction-type-filter"
+          class="transactions__filter-select"
+          #typeSelect
+          (change)="onTypeChange(typeSelect.value)"
+          [value]="selectedType()"
+        >
+          <option value="all">Tüm işlemler</option>
+          <option value="income">Gelir</option>
+          <option value="expense">Gider</option>
+        </select>
+      </div>
+
+      <div class="transactions__filter-field">
+        <label for="transaction-category-filter" class="transactions__filter-label">
+          Kategori
+        </label>
+
+        <select
+          id="transaction-category-filter"
+          class="transactions__filter-select"
+          #categorySelect
+          (change)="onCategoryChange(categorySelect.value)"
+          [value]="selectedCategory()"
+        >
+          <option value="all">Tüm kategoriler</option>
+          @for (category of availableCategories; track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="transactions__filter-footer">
+      <p class="transactions__result-count">{{ filteredTransactions.length }} işlem bulundu.</p>
+      @if (hasActiveFilters) {
+        <button type="button" class="transactions__reset-button" (click)="resetFilters()">
+          Filtreleri Temizle
+        </button>
+      }
+    </div>
+  </section>
+
+  <div class="transactions__list">
+    @for (transaction of filteredTransactions; track transaction.id) {
+      <app-transaction-card [transaction]="transaction" />
+    } @empty {
+      <section class="transactions__empty">
+        <div class="transactions__empty-icon" aria-hidden="true">🔍</div>
+        <h3 class="transactions__empty-title">İşlem bulunamadı</h3>
+        <p class="transactions__empty-description">
+          Seçtiğiniz filtrelere uygun işlem bulunmuyor. Filtrelerinizi değiştirerek tekrar
+          deneyebilirsiniz.
+        </p>
+        @if (hasActiveFilters) {
+          <button type="button" class="transactions__empty-button" (click)="resetFilters()">
+            Filtreleri temizle
+          </button>
+        }
+      </section>
+    }
+  </div>
 </section>

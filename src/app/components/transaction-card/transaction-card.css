@@ -1,0 +1,107 @@
+:host {
+  display: block;
+}
+
+.transaction-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.transaction-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.transaction-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.transaction-card__details {
+  flex: 1;
+  min-width: 0;
+}
+
+.transaction-card__description {
+  margin: 0 0 6px;
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.transaction-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.transaction-card__financial {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 5px;
+}
+
+.transaction-card__amount {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.transaction-card__type {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.transaction-card--income .transaction-card__icon {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.transaction-card--income .transaction-card__amount {
+  color: #15803d;
+}
+
+.transaction-card--expense .transaction-card__icon {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+.transaction-card--expense .transaction-card__amount {
+  color: #dc2626;
+}
+
+@media (max-width: 480px) {
+  .transaction-card {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .transaction-card__financial {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

@@ -1,1 +1,37 @@
-<p>transaction-card works!</p>
+<article
+  class="transaction-card"
+  [class.transaction-card--income]="transaction().type === 'income'"
+  [class.transaction-card--expense]="transaction().type === 'expense'"
+>
+  <div class="transaction-card__icon" aria-hidden="true">
+    {{ transaction().type === 'expense' ? '↙' : '↗' }}
+  </div>
+
+  <div class="transaction-card__details">
+    <h3 class="transaction-card__description">
+      {{ transaction().description }}
+    </h3>
+
+    <div class="transaction-card__meta">
+      <span class="transaction-card__category">
+        {{ transaction().category }}
+      </span>
+
+      <span aria-hidden="true">·</span>
+
+      <time class="transaction-card__date" [attr.datetime]="transaction().date">
+        {{ transaction().date }}
+      </time>
+    </div>
+  </div>
+
+  <div class="transaction-card__financial">
+    <span class="transaction-card__amount">
+      {{ transaction().type === 'income' ? '+' : '−' }}{{ transaction().amount }} ₺
+    </span>
+
+    <span class="transaction-card__type">
+      {{ transaction().type === 'income' ? 'Gelir' : 'Gider' }}
+    </span>
+  </div>
+</article>
