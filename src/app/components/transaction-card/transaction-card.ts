@@ -1,5 +1,5 @@
-import { Component, input } from '@angular/core';
-import { Transaction } from '../../models/transaction.model';
+import { Component, input, output } from '@angular/core';
+import { type Transaction } from '../../models/transaction.model';
 
 @Component({
   imports: [],
@@ -9,4 +9,15 @@ import { Transaction } from '../../models/transaction.model';
 })
 export class TransactionCard {
   readonly transaction = input.required<Transaction>();
+
+  readonly editRequested = output<number>();
+  readonly deleteRequested = output<number>();
+
+  onEdit(): void {
+    this.editRequested.emit(this.transaction().id);
+  }
+
+  onDelete(): void {
+    this.deleteRequested.emit(this.transaction().id);
+  }
 }

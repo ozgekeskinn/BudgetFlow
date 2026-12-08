@@ -1,0 +1,46 @@
+<dialog
+  #dialogRef
+  class="modal"
+  [attr.data-type]="type()"
+  [attr.aria-labelledby]="titleId"
+  [attr.aria-describedby]="messageId"
+  (cancel)="onDialogCancel($event)"
+  (close)="onDialogClose()"
+>
+  <div class="modal__content">
+    <span class="modal__icon" aria-hidden="true">
+      @switch (type()) {
+        @case ('error') {
+          ✕
+        }
+        @case ('warning') {
+          ⚠
+        }
+        @case ('success') {
+          ✓
+        }
+        @case ('info') {
+          ℹ
+        }
+      }
+    </span>
+    <h2 class="modal__title" [id]="titleId">{{ title() }}</h2>
+    <p class="modal__message" [id]="messageId">{{ message() }}</p>
+    <div class="modal__actions">
+      @if (showCancelButton()) {
+        <button type="button" class="modal__cancel-button" autofocus (click)="onCancel()">
+          {{ cancelText() }}
+        </button>
+      }
+
+      <button
+        type="button"
+        class="modal__confirm-button"
+        (click)="onConfirm()"
+        [autofocus]="!showCancelButton()"
+      >
+        {{ confirmText() }}
+      </button>
+    </div>
+  </div>
+</dialog>

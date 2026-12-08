@@ -58,7 +58,11 @@
 
   <div class="transactions__list">
     @for (transaction of filteredTransactions; track transaction.id) {
-      <app-transaction-card [transaction]="transaction" />
+      <app-transaction-card
+        [transaction]="transaction"
+        (editRequested)="onEditTransaction($event)"
+        (deleteRequested)="onDeleteTransaction($event)"
+      />
     } @empty {
       <section class="transactions__empty">
         <div class="transactions__empty-icon" aria-hidden="true">🔍</div>
@@ -75,4 +79,16 @@
       </section>
     }
   </div>
+
+  <app-modal
+    #deleteModal
+    type="warning"
+    title="İşlemi Sil"
+    message="Bu işlemi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
+    confirmText="Sil"
+    cancelText="Vazgeç"
+    [showCancelButton]="true"
+    (confirmed)="onConfirmDelete()"
+    (cancelled)="onCancelDelete()"
+  />
 </section>

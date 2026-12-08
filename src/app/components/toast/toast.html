@@ -1,0 +1,31 @@
+<div
+  class="toast"
+  [class.toast--visible]="toastService.notification() !== null"
+  [attr.data-type]="toastService.notification()?.type"
+>
+  <!-- Live region DOM'da sürekli bulunur; toast açıldığında içerik güncellenir. -->
+  <div class="toast__content" role="status" aria-live="polite" aria-atomic="true">
+    @if (toastService.notification(); as notification) {
+      <span class="toast__icon" aria-hidden="true">
+        @switch (notification.type) {
+          @case ('success') { ✓ }
+          @case ('error') { ✕ }
+          @case ('warning') { ⚠ }
+          @case ('info') { ℹ }
+        }
+      </span>
+      <div class="toast__text">
+        <strong class="toast__title">{{ notification.title }}</strong>
+        <p class="toast__message">{{ notification.message }}</p>
+      </div>
+    }
+  </div>
+  @if (toastService.notification()) {
+    <button
+      type="button"
+      class="toast__close-button"
+      aria-label="Bildirimi kapat"
+      (click)="toastService.dismiss()"
+    >✕</button>
+  }
+</div>

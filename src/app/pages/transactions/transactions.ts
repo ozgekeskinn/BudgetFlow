@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject, viewChild } from '@angular/core';
 import {
   INCOME_CATEGORIES,
   type Transaction,
@@ -6,14 +6,19 @@ import {
   type TransactionType,
   EXPENSE_CATEGORIES,
 } from '../../models/transaction.model';
-import { MOCK_TRANSACTIONS } from '../../data/mock-transactions';
 import { TransactionCard } from '../../components/transaction-card/transaction-card';
+import { TransactionService } from '../../services/transaction-service';
+
+import { Router } from '@angular/router';
+
+import { Modal } from '../../components/modal/modal';
+import { ToastService } from '../../services/toast-service';
 
 export type TransactionTypeFilter = 'all' | TransactionType;
 export type TransactionCategoryFilter = 'all' | TransactionCategory;
 
 @Component({
-  imports: [TransactionCard],
+  imports: [TransactionCard, Modal],
   selector: 'app-transactions',
   styleUrl: './transactions.css',
   templateUrl: './transactions.html',
@@ -22,7 +27,13 @@ export class Transactions {
   pageTitle: string = 'İşlemlerim';
   pageDescription: string = 'Gelir ve gider kayıtlarını görüntüle ve yönet.';
 
-  transactions: Transaction[] = [...MOCK_TRANSACTIONS];
+  private readonly transactionService = inject(TransactionService);
+  transactions: Transaction[] = this.transactionService.getAll();
+  private readonly router = inject(Router);
+
+  private readonly toastService = inject(ToastService);
+  private readonly deleteModal = viewChild.required<Modal>('deleteModal');
+  private selectedTransactionId: number | null = null;
 
   readonly selectedType = signal<TransactionTypeFilter>('all');
   readonly selectedCategory = signal<TransactionCategoryFilter>('all');
@@ -82,5 +93,55 @@ export class Transactions {
   resetFilters(): void {
     this.selectedCategory.set('all');
     this.selectedType.set('all');
+  }
+
+  async onEditTransaction(transactionId: number): Promise<void> {
+    try {
+      const navigationSucceeded: boolean = await this.router.navigate([
+        '/transactions/edit',
+        transactionId,
+      ]);
+
+      if (!navigationSucceeded) console.warn('Düzenleme sayfasına yönlendirme tamamlanamadı.');
+    } catch (error: unknown) {
+      console.error('Düzenleme sayfasına yönlendirme sırasında hata oluştu.', error);
+    }
+  }
+
+  onDeleteTransaction(transactionId: number): void {
+    if (this.selectedTransactionId !== null) return;
+    this.selectedTransactionId = transactionId;
+    this.deleteModal().open();
+  }
+
+  onConfirmDelete(): void {
+    const transactionId: number | null = this.selectedTransactionId;
+    if (transactionId === null) return;
+
+    this.selectedTransactionId = null;
+
+    try {
+      const isDeleted = this.transactionService.deleteTransaction(transactionId);
+      this.transactions = this.transactionService.getAll();
+
+      if (!isDeleted) {
+        this.toastService.show('error', 'İşlem silinemedi!', 'Silinecek işlem bulunamadı.');
+        return;
+      }
+
+      this.toastService.success('İşlem başarıyla silindi.');
+    } catch (error: unknown) {
+      console.error('İşlem silinirken hata oluştu.', error);
+
+      this.toastService.show(
+        'error',
+        'İşlem silinemedi!',
+        'Silme işlemi sırasında beklenmeyen bir hata oluştu.',
+      );
+    }
+  }
+
+  onCancelDelete(): void {
+    this.selectedTransactionId = null;
   }
 }

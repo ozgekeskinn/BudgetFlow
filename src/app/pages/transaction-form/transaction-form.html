@@ -3,12 +3,180 @@
     <h2 class="page__title transaction-form__title">
       {{ pageTitle }}
     </h2>
+
     <p class="page__description transaction-form__description">
       {{ pageDescription }}
     </p>
   </header>
 
-  @if (isEditMode) {
-    <p class="transaction-form__edit-info">Düzenlenecek işlem ID'si: {{ transactionId }}</p>
+  @if (loadError() === 'invalid-id') {
+    <section
+      class="transaction-form__load-error transaction-form__load-error--invalid"
+      role="alert"
+    >
+      <span class="transaction-form__load-error-icon" aria-hidden="true">⚠</span>
+      <h3 class="transaction-form__load-error-title">Geçersiz İşlem ID'si</h3>
+      <p class="transaction-form__load-error-message">
+        Girilen işlem ID'si geçerli bir pozitif tam sayı değildir.
+      </p>
+      <button type="button" class="transaction-form__back-button" (click)="onCancel()">
+        İşlemlerime Dön
+      </button>
+    </section>
+  } @else if (loadError() === 'not-found') {
+    <section
+      class="transaction-form__load-error transaction-form__load-error--not-found"
+      role="alert"
+    >
+      <span class="transaction-form__load-error-icon" aria-hidden="true">🔍</span>
+      <h3 class="transaction-form__load-error-title">İşlem Bulunamadı</h3>
+      <p class="transaction-form__load-error-message">
+        Düzenlemek istediğiniz işlem mevcut değil veya silinmiş olabilir.
+      </p>
+      <button type="button" class="transaction-form__back-button" (click)="onCancel()">
+        İşlemlerime Dön
+      </button>
+    </section>
+  } @else {
+    @if (isEditMode) {
+      <p class="transaction-form__edit-info">Düzenlenecek işlem ID'si: {{ transactionId }}</p>
+    }
+
+    <form [formGroup]="transactionForm" (ngSubmit)="onSubmit()" class="transaction-form__form">
+      <h3 class="transaction-form__section-title">{{ formSectionTitle }}</h3>
+
+      <div class="transaction-form__field">
+        <label for="description" class="transaction-form__label"> Açıklama * </label>
+
+        <input
+          type="text"
+          id="description"
+          class="transaction-form__input"
+          formControlName="description"
+          placeholder="Örn. Market alışverişi"
+        />
+
+        @if (shouldShowError(controls.description)) {
+          @if (controls.description.hasError('required')) {
+            <p class="transaction-form__error">İşlem açıklaması zorunludur.</p>
+          } @else if (controls.description.hasError('whitespace')) {
+            <p class="transaction-form__error">Açıklama yalnızca boşluklardan oluşamaz.</p>
+          }
+        }
+      </div>
+
+      <div class="transaction-form__grid">
+        <div class="transaction-form__field">
+          <label for="type" class="transaction-form__label"> İşlem türü * </label>
+
+          <select id="type" class="transaction-form__select" formControlName="type">
+            <option value="income">Gelir</option>
+            <option value="expense">Gider</option>
+          </select>
+
+          @if (shouldShowError(controls.type)) {
+            @if (controls.type.hasError('required')) {
+              <p class="transaction-form__error">İşlem türü zorunludur.</p>
+            } @else if (controls.type.hasError('invalidType')) {
+              <p class="transaction-form__error">Geçersiz işlem türü.</p>
+            }
+          }
+        </div>
+
+        <div class="transaction-form__field">
+          <label for="amount" class="transaction-form__label"> Tutar (₺) * </label>
+
+          <input
+            type="number"
+            id="amount"
+            class="transaction-form__input"
+            formControlName="amount"
+            placeholder="0,00"
+            step="0.01"
+          />
+
+          @if (shouldShowError(controls.amount)) {
+            @if (controls.amount.hasError('required')) {
+              <p class="transaction-form__error">İşlem tutarı zorunludur.</p>
+            } @else if (controls.amount.hasError('positiveAmount')) {
+              <p class="transaction-form__error">
+                İşlem tutarı sıfırdan büyük ve geçerli bir sayı olmalıdır.
+              </p>
+            }
+          }
+        </div>
+
+        <div class="transaction-form__field">
+          <label for="category" class="transaction-form__label"> Kategori * </label>
+
+          <select id="category" class="transaction-form__select" formControlName="category">
+            <option value="">Kategori seçiniz</option>
+
+            @for (category of availableCategories(); track category) {
+              <option [value]="category">
+                {{ category }}
+              </option>
+            }
+          </select>
+
+          @if (shouldShowError(controls.category)) {
+            @if (controls.category.hasError('required')) {
+              <p class="transaction-form__error">Lütfen bir kategori seçiniz.</p>
+            }
+          }
+
+          @if (
+            transactionForm.hasError('categoryMismatch') &&
+            (controls.type.touched ||
+              controls.type.dirty ||
+              controls.category.touched ||
+              controls.category.dirty)
+          ) {
+            <p class="transaction-form__error">Seçilen kategori işlem türüyle uyumlu değildir.</p>
+          }
+        </div>
+
+        <div class="transaction-form__field">
+          <label for="date" class="transaction-form__label"> İşlem tarihi * </label>
+
+          <input type="date" id="date" class="transaction-form__input" formControlName="date" />
+
+          @if (shouldShowError(controls.date)) {
+            @if (controls.date.hasError('required')) {
+              <p class="transaction-form__error">İşlem tarihi zorunludur.</p>
+            } @else if (controls.date.hasError('pattern')) {
+              <p class="transaction-form__error">Tarih YYYY-MM-DD formatında olmalıdır.</p>
+            } @else if (controls.date.hasError('invalidDate')) {
+              <p class="transaction-form__error">Geçersiz işlem tarihi.</p>
+            }
+          }
+        </div>
+      </div>
+
+      @if (submitError()) {
+        <div class="transaction-form__submit-error" role="alert">
+          <strong class="transaction-form__submit-error-title">İşlem kaydedilemedi</strong>
+          <p class="transaction-form__submit-error-message">{{ submitError() }}</p>
+        </div>
+      }
+
+      <div class="transaction-form__actions">
+        <button type="button" class="transaction-form__cancel-button" (click)="onCancel()">
+          İptal
+        </button>
+
+        <button type="submit" class="transaction-form__submit-button">
+          {{ submitButtonText }}
+        </button>
+      </div>
+    </form>
+
+    <app-modal
+      #validationModal
+      type="error"
+      title="İşlem kaydedilemedi!"
+      message="Formda eksik veya hatalı bilgiler bulunuyor. Lütfen ilgili alanları kontrol ederek tekrar deneyiniz."
+      confirmText="Tamam"
+    />
   }
 </section>

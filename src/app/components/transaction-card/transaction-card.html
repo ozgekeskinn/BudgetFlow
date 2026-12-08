@@ -34,4 +34,10 @@
       {{ transaction().type === 'income' ? 'Gelir' : 'Gider' }}
     </span>
   </div>
+
+  <div class="transaction-card__actions">
+    <button type="button" class="transaction-card__edit-button" (click)="onEdit()">Düzenle</button>
+
+    <button type="button" class="transaction-card__delete-button" (click)="onDelete()">Sil</button>
+  </div>
 </article>

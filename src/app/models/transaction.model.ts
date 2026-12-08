@@ -50,3 +50,5 @@ export interface ExpenseTransaction extends BaseTransaction {
 }
 
 export type Transaction = IncomeTransaction | ExpenseTransaction;
+
+export type TransactionInput = Omit<IncomeTransaction, 'id'> | Omit<ExpenseTransaction, 'id'>;

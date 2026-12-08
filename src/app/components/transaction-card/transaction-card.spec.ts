@@ -1,23 +1,166 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TransactionCard } from './transaction-card';
-import { MOCK_TRANSACTIONS } from '../../data/mock-transactions';
+import { type Transaction } from '../../models/transaction.model';
 
 describe('TransactionCard', () => {
-  let component: TransactionCard;
   let fixture: ComponentFixture<TransactionCard>;
+  let component: TransactionCard;
+
+  const income: Transaction = {
+    id: 1, description: 'Aralık maaşı', amount: 35000,
+    type: 'income', category: 'salary', date: '2026-12-01',
+  };
+  const expense: Transaction = {
+    id: 2, description: 'Market alışverişi', amount: 1250,
+    type: 'expense', category: 'groceries', date: '2026-12-02',
+  };
+
+  function editButton(): HTMLButtonElement {
+    const button = (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.transaction-card__edit-button');
+    if (!button) throw new Error('Düzenle butonu bulunamadı.');
+    return button;
+  }
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TransactionCard],
-    }).compileComponents();
-
+    await TestBed.configureTestingModule({ imports: [TransactionCard] }).compileComponents();
     fixture = TestBed.createComponent(TransactionCard);
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('transaction', MOCK_TRANSACTIONS[0]);
-    await fixture.whenStable();
+    // Required signal input doğrudan atanmaz; Angular üzerinden güncellenir.
+    fixture.componentRef.setInput('transaction', income);
+    fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should render an enabled edit button with type button', () => {
+    expect(editButton().textContent?.trim()).toBe('Düzenle');
+    expect(editButton().type).toBe('button');
+    expect(editButton().disabled).toBe(false);
+  });
+
+  it('should emit the numeric transaction ID when onEdit is called', () => {
+    const listener = vi.fn();
+    const subscription = component.editRequested.subscribe(listener);
+    try {
+      component.onEdit();
+      expect(listener).toHaveBeenCalledExactlyOnceWith(1);
+    } finally {
+      subscription.unsubscribe();
+    }
+  });
+
+  it('should emit the income ID when its edit button is clicked', () => {
+    const listener = vi.fn();
+    const subscription = component.editRequested.subscribe(listener);
+    try {
+      editButton().click();
+      expect(listener).toHaveBeenCalledExactlyOnceWith(income.id);
+    } finally {
+      subscription.unsubscribe();
+    }
+  });
+
+  it('should emit the expense ID when its edit button is clicked', () => {
+    fixture.componentRef.setInput('transaction', expense);
+    fixture.detectChanges();
+    const listener = vi.fn();
+    const subscription = component.editRequested.subscribe(listener);
+    try {
+      editButton().click();
+      expect(listener).toHaveBeenCalledExactlyOnceWith(expense.id);
+    } finally {
+      subscription.unsubscribe();
+    }
+  });
+
+  it('should emit the latest ID after the input changes', () => {
+    const listener = vi.fn();
+    const subscription = component.editRequested.subscribe(listener);
+    try {
+      editButton().click();
+      fixture.componentRef.setInput('transaction', expense);
+      fixture.detectChanges();
+      editButton().click();
+      expect(listener.mock.calls).toEqual([[income.id], [expense.id]]);
+    } finally {
+      subscription.unsubscribe();
+    }
+  });
+
+  // Delete output: önceki edit testleri korunur.
+  function deleteButton(): HTMLButtonElement {
+    const button = (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.transaction-card__delete-button');
+    if (!button) throw new Error('Sil butonu bulunamadı.');
+    return button;
+  }
+
+  it('should render an enabled delete button with type button', () => {
+    expect(deleteButton().textContent?.trim()).toBe('Sil');
+    expect(deleteButton().type).toBe('button');
+    expect(deleteButton().disabled).toBe(false);
+  });
+
+  it('should emit the ID when onDelete is called', () => {
+    const listener = vi.fn();
+    const subscription = component.deleteRequested.subscribe(listener);
+    try {
+      component.onDelete();
+      expect(listener).toHaveBeenCalledExactlyOnceWith(income.id);
+    } finally { subscription.unsubscribe(); }
+  });
+
+  it('should emit the income ID when its delete button is clicked', () => {
+    const listener = vi.fn();
+    const subscription = component.deleteRequested.subscribe(listener);
+    try {
+      deleteButton().click();
+      expect(listener).toHaveBeenCalledExactlyOnceWith(income.id);
+    } finally { subscription.unsubscribe(); }
+  });
+
+  it('should emit the expense ID when its delete button is clicked', () => {
+    fixture.componentRef.setInput('transaction', expense);
+    fixture.detectChanges();
+    const listener = vi.fn();
+    const subscription = component.deleteRequested.subscribe(listener);
+    try {
+      deleteButton().click();
+      expect(listener).toHaveBeenCalledExactlyOnceWith(expense.id);
+    } finally { subscription.unsubscribe(); }
+  });
+
+  it('should emit the latest ID after the input changes', () => {
+    const listener = vi.fn();
+    const subscription = component.deleteRequested.subscribe(listener);
+    try {
+      deleteButton().click();
+      fixture.componentRef.setInput('transaction', expense);
+      fixture.detectChanges();
+      deleteButton().click();
+      expect(listener.mock.calls).toEqual([[income.id], [expense.id]]);
+    } finally { subscription.unsubscribe(); }
+  });
+
+  it('should keep edit and delete outputs independent', () => {
+    const edit = vi.fn();
+    const remove = vi.fn();
+    const editSubscription = component.editRequested.subscribe(edit);
+    const deleteSubscription = component.deleteRequested.subscribe(remove);
+    try {
+      deleteButton().click();
+      expect(remove).toHaveBeenCalledExactlyOnceWith(income.id);
+      expect(edit).not.toHaveBeenCalled();
+      editButton().click();
+      expect(edit).toHaveBeenCalledExactlyOnceWith(income.id);
+      expect(remove).toHaveBeenCalledTimes(1);
+    } finally {
+      editSubscription.unsubscribe();
+      deleteSubscription.unsubscribe();
+    }
   });
 });

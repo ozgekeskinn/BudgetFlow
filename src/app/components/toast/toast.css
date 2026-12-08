@@ -1,0 +1,78 @@
+:host {
+  position: fixed;
+  top: max(20px, env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
+  width: min(400px, calc(100% - 40px));
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.toast {
+  --toast-accent: #2563eb;
+  --toast-tint: #dbeafe;
+}
+.toast[data-type='success'] { --toast-accent: #15803d; --toast-tint: #dcfce7; }
+.toast[data-type='error'] { --toast-accent: #b91c1c; --toast-tint: #fee2e2; }
+.toast[data-type='warning'] { --toast-accent: #b45309; --toast-tint: #fef3c7; }
+
+.toast--visible {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 16px;
+  background: #fff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid var(--toast-accent);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgb(15 23 42 / 16%);
+  pointer-events: auto;
+  animation: toast-in 180ms ease-out;
+}
+
+.toast__content { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 0; }
+.toast__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--toast-tint);
+  color: var(--toast-accent);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1;
+}
+.toast__text { min-width: 0; overflow-wrap: anywhere; }
+.toast__title { display: block; font-size: 15px; line-height: 1.45; font-weight: 600; }
+.toast__message { margin: 4px 0 0; color: #475569; font-size: 13px; line-height: 1.55; }
+.toast__close-button {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  cursor: pointer;
+}
+.toast__close-button:hover { background: #f1f5f9; color: #0f172a; }
+.toast__close-button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 480px) {
+  :host { top: 12px; right: 12px; width: calc(100% - 24px); }
+  .toast--visible { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast--visible { animation: none; }
+}

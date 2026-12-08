@@ -1,3 +1,227 @@
 :host {
   display: block;
 }
+
+.transaction-form__form,
+.transaction-form__load-error {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.transaction-form__form {
+  gap: 24px;
+  padding: 32px;
+}
+
+.transaction-form__section-title {
+  margin: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #0f172a;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.transaction-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.transaction-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+label, button { font-weight: 500; }
+label { color: #334155; }
+label, input, select, button { font-size: 14px; }
+input, select, button { font-family: inherit; }
+
+/* Emulated encapsulation: only this component's own controls. */
+input, select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #0f172a;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+input::placeholder { color: #94a3b8; }
+select { cursor: pointer; }
+
+:is(input, select):focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+}
+
+.transaction-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+button {
+  min-height: 44px;
+  padding: 12px 20px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #2563eb;
+  color: #fff;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+
+button:hover:not(:disabled) { background: #1d4ed8; }
+button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+button:disabled { opacity: .55; cursor: not-allowed; }
+
+.transaction-form__cancel-button {
+  background: #fff;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+.transaction-form__cancel-button:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.transaction-form__edit-info {
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  color: #1d4ed8;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.transaction-form__error,
+.transaction-form__submit-error-message {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+.transaction-form__error { font-weight: 500; }
+
+.transaction-form__field:has(.transaction-form__error) :is(input, select) {
+  border-color: #dc2626;
+  background: #fffafa;
+  outline-color: #dc2626;
+}
+
+.transaction-form__submit-error {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #dc2626;
+  border-radius: 8px;
+}
+.transaction-form__submit-error-title {
+  color: #991b1b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.transaction-form__load-error {
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 320px;
+  padding: 48px 32px;
+  text-align: center;
+  box-sizing: border-box;
+}
+.transaction-form__load-error-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #fee2e2;
+  color: #dc2626;
+  font-size: 32px;
+  line-height: 1;
+}
+.transaction-form__load-error--not-found span {
+  background: #fef3c7;
+  color: #d97706;
+}
+.transaction-form__load-error-title {
+  margin: 0;
+  color: #0f172a;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.transaction-form__load-error-message {
+  max-width: 420px;
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.transaction-form__back-button {
+  display: inline-grid;
+  place-items: center;
+  margin-top: 8px;
+  padding-inline: 24px;
+}
+.transaction-form__back-button:active { background: #1e40af; }
+
+/* Wider breakpoint first, so mobile overrides win. */
+@media (max-width: 768px) {
+  .transaction-form__form { padding: 24px; }
+  .transaction-form__grid { gap: 16px; }
+}
+
+@media (max-width: 640px) {
+  .transaction-form__form { padding: 16px; gap: 20px; }
+  .transaction-form__grid { grid-template-columns: minmax(0, 1fr); }
+  .transaction-form__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding-top: 20px;
+  }
+  button { width: 100%; box-sizing: border-box; }
+  .transaction-form__load-error {
+    min-height: 280px;
+    padding: 32px 20px;
+    gap: 14px;
+  }
+  .transaction-form__load-error-icon {
+    width: 60px;
+    height: 60px;
+    font-size: 26px;
+  }
+  .transaction-form__load-error-title { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input, select, button { transition: none; }
+}
