@@ -4,6 +4,7 @@ import type { Transaction } from '../../models/transaction.model';
 
 import { DecimalPipe, registerLocaleData } from '@angular/common';
 import localeTr from '@angular/common/locales/tr';
+import { getCurrentMonth } from '../../utils/date.utils';
 
 registerLocaleData(localeTr);
 
@@ -19,7 +20,7 @@ export class Dashboard {
 
   private readonly transactionService = inject(TransactionService);
   readonly transactions = this.transactionService.transactions;
-  readonly selectedMonth = signal<string>(this.getCurrentMonth());
+  readonly selectedMonth = signal<string>(getCurrentMonth());
 
   // Aylık işlemler
   readonly monthlyTransactions = computed<Transaction[]>(() => {
@@ -57,14 +58,6 @@ export class Dashboard {
 
     return (expense / income) * 100;
   });
-
-  private getCurrentMonth(): string {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const currentMonth = `${year}-${month}`;
-    return currentMonth;
-  }
 
   onMonthChange(month: string): void {
     const monthPattern = /^\d{4}-(0[1-9]|1[0-2])$/;

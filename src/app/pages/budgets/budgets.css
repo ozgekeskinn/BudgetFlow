@@ -1,3 +1,363 @@
 :host {
   display: block;
 }
+
+.budgets-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.budgets-header .page__title {
+  margin: 0 0 8px;
+}
+
+.budgets-header .page__description {
+  margin: 0;
+}
+
+.btn {
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn--primary {
+  background: #2563eb;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.btn--primary:hover {
+  background: #1d4ed8;
+}
+
+.btn--edit {
+  padding: 7px 10px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 12px;
+}
+
+.btn--edit:hover {
+  background: #dbeafe;
+}
+
+.btn--delete {
+  padding: 7px 10px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 12px;
+}
+
+.btn--delete:hover {
+  background: #fee2e2;
+}
+
+.btn:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.4);
+  outline-offset: 3px;
+}
+
+.budget-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.month-filter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.month-filter label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.month-filter input {
+  min-height: 40px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 14px;
+  color-scheme: light;
+}
+
+.month-filter input:focus {
+  outline: 2px solid rgba(37, 99, 235, 0.3);
+  border-color: #2563eb;
+}
+
+.budget-count {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.budget-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.budget-card {
+  --status-color: #15803d;
+  --status-background: #f0fdf4;
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 3px solid var(--status-color);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.budget-card--warning {
+  --status-color: #b45309;
+  --status-background: #fffbeb;
+}
+
+.budget-card--exceeded {
+  --status-color: #dc2626;
+  --status-background: #fef2f2;
+}
+
+.budget-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.budget-card__title {
+  margin: 0;
+  color: #0f172a;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.budget-card__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.budget-status {
+  align-self: flex-start;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--status-background);
+  color: var(--status-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.budget-amount {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.budget-amount__label {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.budget-amount__value {
+  color: #0f172a;
+  font-size: 27px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.budget-amount__limit {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.budget-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.progress-bar {
+  display: block;
+  width: 100%;
+  height: 10px;
+  border: none;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e2e8f0;
+  appearance: none;
+  color: var(--status-color);
+  accent-color: var(--status-color);
+}
+
+.progress-bar::-webkit-progress-bar {
+  background: #e2e8f0;
+  border-radius: 999px;
+}
+
+.progress-bar::-webkit-progress-value {
+  background: var(--status-color);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.progress-bar::-moz-progress-bar {
+  background: var(--status-color);
+  border-radius: 999px;
+}
+
+.budget-progress__info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.budget-progress__info strong {
+  color: var(--status-color);
+}
+
+.budget-remaining {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.budget-remaining span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.budget-remaining strong {
+  color: var(--status-color);
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+
+.budget-alert {
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.budget-alert--warning {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.budget-alert--exceeded {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 56px 24px;
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.empty-state__icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.empty-state h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 20px;
+}
+
+.empty-state p {
+  max-width: 420px;
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.empty-state .btn {
+  margin-top: 8px;
+}
+
+@media (max-width: 576px) {
+  .budgets-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .budget-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .month-filter {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .budget-card {
+    padding: 18px;
+  }
+
+  .empty-state {
+    padding: 36px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .progress-bar::-webkit-progress-value {
+    transition: none;
+  }
+}

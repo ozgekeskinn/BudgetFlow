@@ -1,10 +1,188 @@
-<section class="page budgets">
-  <header class="page__header budgets__header">
-    <h2 class="page__title budgets__title">
-      {{ pageTitle }}
-    </h2>
-    <p class="page__description budgets__description">
-      {{ pageDescription }}
-    </p>
+<section class="page budgets-page">
+  <header class="page__header">
+    <div class="budgets-header">
+      <div>
+        <h1 class="page__title">{{ pageTitle }}</h1>
+        <p class="page__description">{{ pageDescription }}</p>
+      </div>
+
+      <button type="button" class="btn btn--primary" (click)="onAddBudget()">+ Yeni Bütçe</button>
+    </div>
   </header>
+
+  <div class="budget-toolbar">
+    <div class="month-filter">
+      <label for="selectedMonth">Bütçe ayı</label>
+
+      <input
+        #monthInput
+        id="selectedMonth"
+        type="month"
+        [value]="selectedMonth()"
+        (change)="onMonthChange(monthInput.value); monthInput.value = selectedMonth()"
+      />
+    </div>
+
+    <span class="budget-count"> {{ monthlyBudgets().length }} bütçe </span>
+  </div>
+
+  <div class="budget-grid">
+    @for (budget of budgetSummaries(); track budget.id) {
+      <article
+        class="budget-card"
+        [class.budget-card--normal]="budget.status === 'normal'"
+        [class.budget-card--warning]="budget.status === 'warning'"
+        [class.budget-card--exceeded]="budget.status === 'exceeded'"
+      >
+        <div class="budget-card__header">
+          <h2 class="budget-card__title">
+            @switch (budget.category) {
+              @case ('groceries') {
+                Market
+              }
+              @case ('rent') {
+                Kira
+              }
+              @case ('bills') {
+                Faturalar
+              }
+              @case ('transportation') {
+                Ulaşım
+              }
+              @case ('food') {
+                Yeme İçme
+              }
+              @case ('health') {
+                Sağlık
+              }
+              @case ('education') {
+                Eğitim
+              }
+              @case ('shopping') {
+                Alışveriş
+              }
+              @case ('entertainment') {
+                Eğlence
+              }
+              @case ('other-expense') {
+                Diğer Giderler
+              }
+              @default {
+                {{ budget.category }}
+              }
+            }
+          </h2>
+
+          <div class="budget-card__actions">
+            <button type="button" class="btn btn--edit" (click)="onEditBudget(budget.id)">
+              Düzenle
+            </button>
+
+            <button type="button" class="btn btn--delete" (click)="onDeleteBudget(budget.id)">
+              Sil
+            </button>
+          </div>
+        </div>
+
+        <span class="budget-status">
+          @switch (budget.status) {
+            @case ('normal') {
+              Normal
+            }
+            @case ('warning') {
+              @if (budget.percentage === 100) {
+                Limite ulaşıldı
+              } @else {
+                Limite yaklaşılıyor
+              }
+            }
+            @case ('exceeded') {
+              Limit aşıldı
+            }
+          }
+        </span>
+
+        <div class="budget-amount">
+          <span class="budget-amount__label"> Toplam harcama </span>
+
+          <strong class="budget-amount__value">
+            {{ budget.spent | number: '1.2-2' : 'tr' }} ₺
+          </strong>
+
+          <span class="budget-amount__limit">
+            {{ budget.limit | number: '1.2-2' : 'tr' }} ₺ bütçe limiti
+          </span>
+        </div>
+
+        <div class="budget-progress">
+          <progress
+            class="progress-bar"
+            max="100"
+            [value]="budget.percentage > 100 ? 100 : budget.percentage"
+            [attr.aria-label]="
+              'Bütçe kullanım oranı: yüzde ' + (budget.percentage | number: '1.0-2' : 'tr')
+            "
+          ></progress>
+
+          <div class="budget-progress__info">
+            <span>Kullanım oranı</span>
+
+            <strong> %{{ budget.percentage | number: '1.0-2' : 'tr' }} </strong>
+          </div>
+        </div>
+
+        <div class="budget-remaining">
+          @if (budget.remaining < 0) {
+            <span>Aşılan tutar</span>
+
+            <strong> {{ -budget.remaining | number: '1.2-2' : 'tr' }} ₺ </strong>
+          } @else {
+            <span>Kalan bütçe</span>
+
+            <strong> {{ budget.remaining | number: '1.2-2' : 'tr' }} ₺ </strong>
+          }
+        </div>
+
+        @if (budget.status === 'warning') {
+          <div class="budget-alert budget-alert--warning">
+            @if (budget.percentage === 100) {
+              Bütçe limitine ulaştınız.
+            } @else {
+              Bütçenizin %80'inden fazlasını kullandınız.
+            }
+          </div>
+        }
+
+        @if (budget.status === 'exceeded') {
+          <div class="budget-alert budget-alert--exceeded">
+            Bütçe limitinizi aştınız. Harcamalarınızı gözden geçirin.
+          </div>
+        }
+      </article>
+    } @empty {
+      <div class="empty-state">
+        <div class="empty-state__icon" aria-hidden="true">₺</div>
+
+        <h2>Henüz bütçe bulunmuyor</h2>
+
+        <p>Seçilen ay için bir bütçe oluşturarak harcamalarını takip etmeye başlayabilirsin.</p>
+
+        <button type="button" class="btn btn--primary" (click)="onAddBudget()">
+          + Yeni Bütçe Oluştur
+        </button>
+      </div>
+    }
+  </div>
+
+  <app-modal
+    #deleteModal
+    type="warning"
+    title="Bütçeyi Sil"
+    message="Bu bütçeyi silmek istediğinizden emin misiniz? Mevcut harcama işlemleriniz silinmeyecektir."
+    confirmText="Sil"
+    cancelText="Vazgeç"
+    [showCancelButton]="true"
+    (confirmed)="onConfirmDelete()"
+    (cancelled)="onCancelDelete()"
+  />
 </section>

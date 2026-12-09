@@ -1,0 +1,184 @@
+<section class="page budget-form-page">
+  <header class="page__header">
+    <h1 class="page__title">{{ pageTitle }}</h1>
+    <p class="page__description">{{ pageDescription }}</p>
+  </header>
+
+  @if (loadError(); as error) {
+    <div class="error-state" role="alert">
+      <span class="error-state__icon">!</span>
+
+      @if (error === 'invalid-id') {
+        <h2>Geçersiz bütçe ID değeri</h2>
+        <p>Geçerli bir bütçe kimliği belirtilmedi.</p>
+      } @else {
+        <h2>Bütçe bulunamadı</h2>
+        <p>Düzenlemek istediğiniz bütçe silinmiş veya mevcut olmayabilir.</p>
+      }
+
+      <button type="button" class="btn btn--primary" (click)="onCancel()">Bütçelere Dön</button>
+    </div>
+  } @else {
+    <div class="form-card">
+      <div class="form-card__header">
+        <h2>{{ formSectionTitle }}</h2>
+        <p>Harcamalarını kontrol altında tut.</p>
+      </div>
+
+      <form [formGroup]="budgetForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="form-card__body">
+          @if (submitError(); as error) {
+            <div class="submit-error" role="alert">
+              {{ error }}
+            </div>
+          }
+
+          <div class="form-group">
+            <label for="category">
+              Gider kategorisi
+              <span class="required">*</span>
+            </label>
+
+            <select
+              id="category"
+              formControlName="category"
+              class="form-control"
+              [class.form-control--invalid]="shouldShowError(budgetForm.controls.category)"
+              [attr.aria-invalid]="shouldShowError(budgetForm.controls.category)"
+              aria-describedby="category-error"
+              required
+            >
+              <option value="" disabled>Kategori seçiniz</option>
+
+              @for (category of availableCategories; track category) {
+                <option [value]="category">
+                  @switch (category) {
+                    @case ('groceries') {
+                      Market
+                    }
+                    @case ('rent') {
+                      Kira
+                    }
+                    @case ('bills') {
+                      Faturalar
+                    }
+                    @case ('transportation') {
+                      Ulaşım
+                    }
+                    @case ('food') {
+                      Yeme İçme
+                    }
+                    @case ('health') {
+                      Sağlık
+                    }
+                    @case ('education') {
+                      Eğitim
+                    }
+                    @case ('shopping') {
+                      Alışveriş
+                    }
+                    @case ('entertainment') {
+                      Eğlence
+                    }
+                    @case ('other-expense') {
+                      Diğer Giderler
+                    }
+                    @default {
+                      {{ category }}
+                    }
+                  }
+                </option>
+              }
+            </select>
+
+            @if (shouldShowError(budgetForm.controls.category)) {
+              <small id="category-error" class="field-error">
+                Lütfen bir gider kategorisi seçiniz.
+              </small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="month">
+              Bütçe ayı
+              <span class="required">*</span>
+            </label>
+
+            <input
+              id="month"
+              type="month"
+              formControlName="month"
+              class="form-control"
+              [class.form-control--invalid]="shouldShowError(budgetForm.controls.month)"
+              [attr.aria-invalid]="shouldShowError(budgetForm.controls.month)"
+              aria-describedby="month-error"
+              required
+            />
+
+            @if (shouldShowError(budgetForm.controls.month)) {
+              <small id="month-error" class="field-error">
+                @if (budgetForm.controls.month.hasError('required')) {
+                  Lütfen bütçe ayını seçiniz.
+                } @else {
+                  Ay YYYY-MM formatında olmalıdır.
+                }
+              </small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="limit">
+              Bütçe limiti
+              <span class="required">*</span>
+            </label>
+
+            <div class="input-wrapper">
+              <input
+                id="limit"
+                type="number"
+                formControlName="limit"
+                class="form-control form-control--currency"
+                placeholder="0,00"
+                step="any"
+                inputmode="decimal"
+                [class.form-control--invalid]="shouldShowError(budgetForm.controls.limit)"
+                [attr.aria-invalid]="shouldShowError(budgetForm.controls.limit)"
+                aria-describedby="limit-error"
+                required
+              />
+
+              <span class="currency-symbol">₺</span>
+            </div>
+
+            @if (shouldShowError(budgetForm.controls.limit)) {
+              <small id="limit-error" class="field-error">
+                @if (budgetForm.controls.limit.hasError('required')) {
+                  Bütçe limiti boş bırakılamaz.
+                } @else {
+                  Bütçe limiti sıfırdan büyük ve geçerli bir sayı olmalıdır.
+                }
+              </small>
+            }
+          </div>
+
+          <div class="form-info">
+            <span class="form-info__icon" aria-hidden="true">i</span>
+
+            <p>
+              Harcamaların belirlediğin bütçenin %80'ini geçtiğinde uyarılacaksın. Bütçe limitini
+              aşarsan bütçen aşıldı olarak işaretlenecektir.
+            </p>
+          </div>
+        </div>
+
+        <div class="form-card__footer">
+          <button type="button" class="btn btn--secondary" (click)="onCancel()">Vazgeç</button>
+
+          <button type="submit" class="btn btn--primary">
+            {{ submitButtonText }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</section>
