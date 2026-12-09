@@ -1,3 +1,4 @@
+import { computed, isSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, beforeEach, it, expect } from 'vitest';
 import { TransactionService } from './transaction-service';
@@ -474,5 +475,120 @@ describe('TransactionService', () => {
         expect(validResult.id).toBe(13);
       });
     }
+  });
+
+  // BF-006.1: Public signal, CRUD reactivity and encapsulation.
+  describe('Reactive transaction state', () => {
+    it('should expose a read-only signal with all initial transactions', () => {
+      expect(isSignal(service.transactions)).toBe(true);
+      expect(service.transactions()).toEqual(MOCK_TRANSACTIONS);
+      expect(service.transactions()).toHaveLength(12);
+      expect(service.transactions).not.toHaveProperty('set');
+      expect(service.transactions).not.toHaveProperty('update');
+    });
+
+    it('should cache the computed snapshot until the state changes', () => {
+      const before = service.transactions();
+      expect(service.transactions()).toBe(before);
+      expect(service.getAll()).not.toBe(before);
+      expect(service.transactions()).toBe(before);
+    });
+
+    it('should publish a new snapshot after adding a transaction', () => {
+      const before = service.transactions();
+      const created = service.addTransaction(validExpense);
+      const after = service.transactions();
+      expect(after).not.toBe(before);
+      expect(after).toEqual([...before, created]);
+      expect(before).toHaveLength(12);
+      expect(service.transactions()).toBe(after);
+    });
+
+    it('should publish an updated snapshot without changing the previous snapshot', () => {
+      const before = service.transactions();
+      const updated = service.updateTransaction(2, validExpense);
+      expect(updated).toBeDefined();
+      const after = service.transactions();
+      expect(after).not.toBe(before);
+      expect(after.find(t => t.id === 2)).toEqual(updated);
+      expect(before.find(t => t.id === 2)?.amount).toBe(1250);
+      expect(after.filter(t => t.id !== 2)).toEqual(before.filter(t => t.id !== 2));
+    });
+
+    it('should publish a new snapshot after deleting a transaction', () => {
+      const before = service.transactions();
+      expect(service.deleteTransaction(2)).toBe(true);
+      const after = service.transactions();
+      expect(after).not.toBe(before);
+      expect(after).toEqual(before.filter(t => t.id !== 2));
+      expect(before.some(t => t.id === 2)).toBe(true);
+    });
+
+    it('should preserve the cached snapshot when update or delete finds no record', () => {
+      const before = service.transactions();
+      expect(service.updateTransaction(999, validExpense)).toBeUndefined();
+      expect(service.deleteTransaction(999)).toBe(false);
+      expect(service.transactions()).toBe(before);
+    });
+
+    it('should preserve the cached snapshot after failed validation', () => {
+      const before = service.transactions();
+      const invalid = { ...validExpense, amount: -1 };
+      expect(() => service.addTransaction(invalid)).toThrow(amountError);
+      expect(() => service.updateTransaction(2, invalid)).toThrow(amountError);
+      expect(service.transactions()).toBe(before);
+      expect(service.addTransaction(validExpense).id).toBe(13);
+    });
+
+    it('should isolate the internal state from changes to the public snapshot objects', () => {
+      // The public computed snapshot is a cached clone, not a deeply immutable value.
+      const snapshot = service.transactions();
+      const item = snapshot.find(t => t.id === 1)!;
+      const originalAmount = item.amount;
+      item.amount = 999999;
+      expect(service.getById(1)?.amount).toBe(originalAmount);
+      expect(service.getAll().find(t => t.id === 1)?.amount).toBe(originalAmount);
+      // A real state change regenerates the snapshot from the protected state.
+      service.addTransaction(validExpense);
+      expect(service.transactions().find(t => t.id === 1)?.amount).toBe(originalAmount);
+    });
+
+    it('should keep independent getAll results and CRUD return values isolated from the public snapshot', () => {
+      const before = service.transactions();
+      const copy = service.getAll();
+      copy[0].amount = 999999;
+      copy.pop();
+      expect(service.transactions()).toBe(before);
+      expect(before[0].amount).not.toBe(999999);
+      expect(before).toHaveLength(12);
+      const created = service.addTransaction(validExpense);
+      created.amount = 999999;
+      expect(service.transactions().find(t => t.id === created.id)?.amount).toBe(validExpense.amount);
+      const updated = service.updateTransaction(created.id, { ...validExpense, amount: 900 })!;
+      updated.amount = 1;
+      expect(service.transactions().find(t => t.id === created.id)?.amount).toBe(900);
+    });
+
+    it('should automatically invalidate a dependent computed total after create, update and delete', () => {
+      let runs = 0;
+      const total = computed(() => {
+        runs++;
+        return service.transactions().reduce((sum, t) => sum + t.amount, 0);
+      });
+      expect(runs).toBe(0);
+      const initial = total();
+      expect(total()).toBe(initial);
+      expect(runs).toBe(1);
+      const created = service.addTransaction(validExpense);
+      expect(runs).toBe(1);
+      expect(total()).toBe(initial + 750);
+      expect(runs).toBe(2);
+      service.updateTransaction(created.id, { ...validExpense, amount: 1000 });
+      expect(total()).toBe(initial + 1000);
+      expect(runs).toBe(3);
+      service.deleteTransaction(created.id);
+      expect(total()).toBe(initial);
+      expect(runs).toBe(4);
+    });
   });
 });

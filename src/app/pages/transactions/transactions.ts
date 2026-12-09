@@ -1,4 +1,4 @@
-import { Component, signal, inject, viewChild } from '@angular/core';
+import { Component, signal, inject, viewChild, computed } from '@angular/core';
 import {
   INCOME_CATEGORIES,
   type Transaction,
@@ -28,7 +28,7 @@ export class Transactions {
   pageDescription: string = 'Gelir ve gider kayıtlarını görüntüle ve yönet.';
 
   private readonly transactionService = inject(TransactionService);
-  transactions: Transaction[] = this.transactionService.getAll();
+  readonly transactions = this.transactionService.transactions;
   private readonly router = inject(Router);
 
   private readonly toastService = inject(ToastService);
@@ -38,7 +38,7 @@ export class Transactions {
   readonly selectedType = signal<TransactionTypeFilter>('all');
   readonly selectedCategory = signal<TransactionCategoryFilter>('all');
 
-  get availableCategories(): readonly TransactionCategory[] {
+  readonly availableCategories = computed<readonly TransactionCategory[]>(() => {
     if (this.selectedType() === 'income') {
       return INCOME_CATEGORIES;
     }
@@ -46,7 +46,7 @@ export class Transactions {
       return EXPENSE_CATEGORIES;
     }
     return [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES];
-  }
+  });
 
   onCategoryChange(value: string): void {
     if (value === 'all') {
@@ -54,7 +54,7 @@ export class Transactions {
       return;
     }
 
-    const matchedCategory = this.availableCategories.find((category) => category === value);
+    const matchedCategory = this.availableCategories().find((category) => category === value);
 
     if (matchedCategory !== undefined) {
       this.selectedCategory.set(matchedCategory);
@@ -67,16 +67,17 @@ export class Transactions {
 
       const currentCategory = this.selectedCategory();
 
-      if (currentCategory !== 'all' && !this.availableCategories.includes(currentCategory)) {
+      if (currentCategory !== 'all' && !this.availableCategories().includes(currentCategory)) {
         this.selectedCategory.set('all');
       }
     }
   }
-  get filteredTransactions(): Transaction[] {
+
+  readonly filteredTransactions = computed<Transaction[]>(() => {
     const selectedType = this.selectedType();
     const selectedCategory = this.selectedCategory();
 
-    return this.transactions.filter((transaction) => {
+    return this.transactions().filter((transaction) => {
       const matchesType: boolean = selectedType === 'all' || transaction.type === selectedType;
 
       const matchesCategory: boolean =
@@ -84,11 +85,11 @@ export class Transactions {
 
       return matchesType && matchesCategory;
     });
-  }
+  });
 
-  get hasActiveFilters(): boolean {
+  readonly hasActiveFilters = computed<boolean>(() => {
     return this.selectedCategory() !== 'all' || this.selectedType() !== 'all';
-  }
+  });
 
   resetFilters(): void {
     this.selectedCategory.set('all');
@@ -122,7 +123,6 @@ export class Transactions {
 
     try {
       const isDeleted = this.transactionService.deleteTransaction(transactionId);
-      this.transactions = this.transactionService.getAll();
 
       if (!isDeleted) {
         this.toastService.show('error', 'İşlem silinemedi!', 'Silinecek işlem bulunamadı.');

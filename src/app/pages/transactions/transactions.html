@@ -39,7 +39,7 @@
           [value]="selectedCategory()"
         >
           <option value="all">Tüm kategoriler</option>
-          @for (category of availableCategories; track category) {
+          @for (category of availableCategories(); track category) {
             <option [value]="category">{{ category }}</option>
           }
         </select>
@@ -47,8 +47,8 @@
     </div>
 
     <div class="transactions__filter-footer">
-      <p class="transactions__result-count">{{ filteredTransactions.length }} işlem bulundu.</p>
-      @if (hasActiveFilters) {
+      <p class="transactions__result-count">{{ filteredTransactions().length }} işlem bulundu.</p>
+      @if (hasActiveFilters()) {
         <button type="button" class="transactions__reset-button" (click)="resetFilters()">
           Filtreleri Temizle
         </button>
@@ -57,7 +57,7 @@
   </section>
 
   <div class="transactions__list">
-    @for (transaction of filteredTransactions; track transaction.id) {
+    @for (transaction of filteredTransactions(); track transaction.id) {
       <app-transaction-card
         [transaction]="transaction"
         (editRequested)="onEditTransaction($event)"
@@ -71,7 +71,7 @@
           Seçtiğiniz filtrelere uygun işlem bulunmuyor. Filtrelerinizi değiştirerek tekrar
           deneyebilirsiniz.
         </p>
-        @if (hasActiveFilters) {
+        @if (hasActiveFilters()) {
           <button type="button" class="transactions__empty-button" (click)="resetFilters()">
             Filtreleri temizle
           </button>

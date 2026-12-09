@@ -7,7 +7,7 @@ import { ToastService } from '../../services/toast-service';
 
 import { INCOME_CATEGORIES, EXPENSE_CATEGORIES } from '../../models/transaction.model';
 
-// Listing and filtering regression tests (reconstructed from the previous scenarios).
+// Listing and filtering regression tests adapted to the reactive Signal API.
 describe('Transactions - Listing and filtering', () => {
   let fixture: ComponentFixture<Transactions>;
   let component: Transactions;
@@ -47,45 +47,45 @@ describe('Transactions - Listing and filtering', () => {
   });
 
   it('UT-01: should initialize with all transactions and no active filters', () => {
-    expect(component.transactions).toEqual(service.getAll());
-    expect(component.transactions).toHaveLength(12);
+    expect(component.transactions()).toEqual(service.getAll());
+    expect(component.transactions()).toHaveLength(12);
     expect(component.selectedType()).toBe('all');
     expect(component.selectedCategory()).toBe('all');
-    expect(component.filteredTransactions).toEqual(component.transactions);
-    expect(component.hasActiveFilters).toBe(false);
+    expect(component.filteredTransactions()).toEqual(component.transactions());
+    expect(component.hasActiveFilters()).toBe(false);
   });
 
   it('UT-02: should expose all categories when the type is all', () => {
-    expect(component.availableCategories).toEqual([...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES]);
+    expect(component.availableCategories()).toEqual([...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES]);
   });
 
   it('UT-03: should filter income and expose income categories', () => {
     component.onTypeChange('income');
     expect(component.selectedType()).toBe('income');
-    expect(component.availableCategories).toEqual(INCOME_CATEGORIES);
-    expect(component.filteredTransactions).toEqual(component.transactions.filter(t => t.type === 'income'));
-    expect(component.filteredTransactions).toHaveLength(4);
+    expect(component.availableCategories()).toEqual(INCOME_CATEGORIES);
+    expect(component.filteredTransactions()).toEqual(component.transactions().filter(t => t.type === 'income'));
+    expect(component.filteredTransactions()).toHaveLength(4);
   });
 
   it('UT-04: should filter expenses and expose expense categories', () => {
     component.onTypeChange('expense');
     expect(component.selectedType()).toBe('expense');
-    expect(component.availableCategories).toEqual(EXPENSE_CATEGORIES);
-    expect(component.filteredTransactions).toEqual(component.transactions.filter(t => t.type === 'expense'));
-    expect(component.filteredTransactions).toHaveLength(8);
+    expect(component.availableCategories()).toEqual(EXPENSE_CATEGORIES);
+    expect(component.filteredTransactions()).toEqual(component.transactions().filter(t => t.type === 'expense'));
+    expect(component.filteredTransactions()).toHaveLength(8);
   });
 
   it('UT-05: should filter by category when all types are selected', () => {
     component.onCategoryChange('groceries');
     expect(component.selectedType()).toBe('all');
     expect(component.selectedCategory()).toBe('groceries');
-    expect(component.filteredTransactions.map(t => t.id)).toEqual([2, 8]);
+    expect(component.filteredTransactions().map(t => t.id)).toEqual([2, 8]);
   });
 
   it('UT-06: should combine type and category filters', () => {
     component.onTypeChange('income');
     component.onCategoryChange('salary');
-    expect(component.filteredTransactions.map(t => t.id)).toEqual([1, 7, 10]);
+    expect(component.filteredTransactions().map(t => t.id)).toEqual([1, 7, 10]);
   });
 
   it('UT-07: should ignore an invalid type without changing the current filters', () => {
@@ -94,7 +94,7 @@ describe('Transactions - Listing and filtering', () => {
     component.onTypeChange('invalid-type');
     expect(component.selectedType()).toBe('expense');
     expect(component.selectedCategory()).toBe('rent');
-    expect(component.filteredTransactions.map(t => t.id)).toEqual([5, 11]);
+    expect(component.filteredTransactions().map(t => t.id)).toEqual([5, 11]);
   });
 
   it('UT-08: should ignore an unknown category', () => {
@@ -118,7 +118,7 @@ describe('Transactions - Listing and filtering', () => {
     component.onCategoryChange('salary');
     component.onTypeChange('expense');
     expect(component.selectedCategory()).toBe('all');
-    expect(component.filteredTransactions).toHaveLength(8);
+    expect(component.filteredTransactions()).toHaveLength(8);
   });
 
   it('UT-11: should preserve a compatible category when the type changes', () => {
@@ -127,7 +127,7 @@ describe('Transactions - Listing and filtering', () => {
     expect(component.selectedCategory()).toBe('groceries');
     component.onTypeChange('all');
     expect(component.selectedCategory()).toBe('groceries');
-    expect(component.filteredTransactions.map(t => t.id)).toEqual([2, 8]);
+    expect(component.filteredTransactions().map(t => t.id)).toEqual([2, 8]);
   });
 
   it('UT-12: should clear only the category when all categories are selected', () => {
@@ -136,17 +136,17 @@ describe('Transactions - Listing and filtering', () => {
     component.onCategoryChange('all');
     expect(component.selectedType()).toBe('income');
     expect(component.selectedCategory()).toBe('all');
-    expect(component.filteredTransactions).toHaveLength(4);
+    expect(component.filteredTransactions()).toHaveLength(4);
   });
 
   it('UT-13: should report active filters whenever either filter is selected', () => {
-    expect(component.hasActiveFilters).toBe(false);
+    expect(component.hasActiveFilters()).toBe(false);
     component.onCategoryChange('salary');
-    expect(component.hasActiveFilters).toBe(true);
+    expect(component.hasActiveFilters()).toBe(true);
     component.onCategoryChange('all');
-    expect(component.hasActiveFilters).toBe(false);
+    expect(component.hasActiveFilters()).toBe(false);
     component.onTypeChange('expense');
-    expect(component.hasActiveFilters).toBe(true);
+    expect(component.hasActiveFilters()).toBe(true);
   });
 
   it('UT-14: should reset both filters and restore the full list', () => {
@@ -155,14 +155,14 @@ describe('Transactions - Listing and filtering', () => {
     component.resetFilters();
     expect(component.selectedType()).toBe('all');
     expect(component.selectedCategory()).toBe('all');
-    expect(component.hasActiveFilters).toBe(false);
-    expect(component.filteredTransactions).toEqual(service.getAll());
+    expect(component.hasActiveFilters()).toBe(false);
+    expect(component.filteredTransactions()).toEqual(service.getAll());
   });
 
   it('DOM-01: should render the transaction cards and result count', () => {
     expect(cards()).toHaveLength(12);
     expect(element('.transactions__result-count').textContent?.trim()).toBe('12 işlem bulundu.');
-    expect(cards()[0].textContent).toContain(component.transactions[0].description);
+    expect(cards()[0].textContent).toContain(component.transactions()[0].description);
     expect((fixture.nativeElement as HTMLElement).querySelector('.transactions__empty')).toBeNull();
   });
 
@@ -200,6 +200,122 @@ describe('Transactions - Listing and filtering', () => {
     expect(cards()).toHaveLength(12);
     expect(root.querySelector('.transactions__reset-button')).toBeNull();
   });
+
+  describe('Reactive service and computed filters', () => {
+    const expense = {
+      description: 'Reaktif market testi', amount: 420,
+      type: 'expense', category: 'groceries', date: '2026-12-09',
+    } as const;
+
+    it('should reference the exact service signal instead of a one-time array copy', () => {
+      expect(component.transactions).toBe(service.transactions);
+      expect(component.transactions()).toBe(service.transactions());
+    });
+
+    it('should cache computed categories and filtered results until dependencies change', () => {
+      const categories = component.availableCategories();
+      const filtered = component.filteredTransactions();
+      expect(component.availableCategories()).toBe(categories);
+      expect(component.filteredTransactions()).toBe(filtered);
+      component.onTypeChange('income');
+      expect(component.availableCategories()).toEqual(INCOME_CATEGORIES);
+      expect(component.filteredTransactions()).not.toBe(filtered);
+      const incomeCategories = component.availableCategories();
+      const incomeResults = component.filteredTransactions();
+      component.onCategoryChange('salary');
+      expect(component.availableCategories()).toBe(incomeCategories);
+      expect(component.filteredTransactions()).not.toBe(incomeResults);
+      expect(component.filteredTransactions()).toHaveLength(3);
+    });
+
+    it('should update the existing component and DOM when the service creates a transaction', () => {
+      const created = service.addTransaction(expense);
+      expect(component.transactions()).toHaveLength(13);
+      expect(component.filteredTransactions()).toContainEqual(created);
+      fixture.detectChanges();
+      expect(cards()).toHaveLength(13);
+      expect(element('.transactions__result-count').textContent?.trim()).toBe('13 işlem bulundu.');
+      expect(cards()[12].textContent).toContain(expense.description);
+    });
+
+    it('should include an externally added record matching the active filters', () => {
+      changeSelect('#transaction-type-filter', 'expense');
+      changeSelect('#transaction-category-filter', 'groceries');
+      const created = service.addTransaction(expense);
+      fixture.detectChanges();
+      expect(component.filteredTransactions().map(t => t.id)).toEqual([2, 8, created.id]);
+      expect(cards()).toHaveLength(3);
+      expect(component.selectedType()).toBe('expense');
+      expect(component.selectedCategory()).toBe('groceries');
+    });
+
+    it('should exclude a newly created record that does not match the active filters', () => {
+      changeSelect('#transaction-type-filter', 'income');
+      const created = service.addTransaction(expense);
+      fixture.detectChanges();
+      expect(component.transactions()).toContainEqual(created);
+      expect(component.filteredTransactions().some(t => t.id === created.id)).toBe(false);
+      expect(cards()).toHaveLength(4);
+      expect(element('.transactions__result-count').textContent?.trim()).toBe('4 işlem bulundu.');
+    });
+
+    it('should update an existing card after an external service update without recreating the page', () => {
+      const originalCard = cards()[1];
+      const updated = service.updateTransaction(2, expense);
+      fixture.detectChanges();
+      expect(component.filteredTransactions().find(t => t.id === 2)).toEqual(updated);
+      expect(cards()[1]).toBe(originalCard);
+      expect(cards()[1].textContent).toContain(expense.description);
+      expect(cards()).toHaveLength(12);
+    });
+
+    it('should move an updated record into and out of the filtered results', () => {
+      changeSelect('#transaction-type-filter', 'expense');
+      changeSelect('#transaction-category-filter', 'groceries');
+      service.updateTransaction(3, expense);
+      fixture.detectChanges();
+      expect(component.filteredTransactions().map(t => t.id)).toEqual([2, 3, 8]);
+      expect(cards()).toHaveLength(3);
+      service.updateTransaction(3, { ...expense, type: 'income', category: 'salary' });
+      fixture.detectChanges();
+      expect(component.filteredTransactions().map(t => t.id)).toEqual([2, 8]);
+      expect(cards()).toHaveLength(2);
+    });
+
+    it('should react to external deletion of the last matching record and show the empty state', () => {
+      changeSelect('#transaction-type-filter', 'expense');
+      changeSelect('#transaction-category-filter', 'groceries');
+      service.deleteTransaction(2);
+      service.deleteTransaction(8);
+      fixture.detectChanges();
+      expect(component.filteredTransactions()).toEqual([]);
+      expect(component.transactions()).toHaveLength(10);
+      expect(cards()).toHaveLength(0);
+      expect(element('.transactions__empty-title').textContent?.trim()).toBe('İşlem bulunamadı');
+      expect(element('.transactions__result-count').textContent?.trim()).toBe('0 işlem bulundu.');
+      expect(component.hasActiveFilters()).toBe(true);
+    });
+
+    it('should share service updates between two mounted Transactions components with independent filters', () => {
+      const second = TestBed.createComponent(Transactions);
+      try {
+        second.detectChanges();
+        component.onTypeChange('income');
+        second.componentInstance.onTypeChange('expense');
+        const created = service.addTransaction(expense);
+        fixture.detectChanges();
+        second.detectChanges();
+        expect(second.componentInstance.transactions).toBe(component.transactions);
+        expect(component.filteredTransactions()).toHaveLength(4);
+        expect(second.componentInstance.filteredTransactions()).toHaveLength(9);
+        expect(second.componentInstance.filteredTransactions()).toContainEqual(created);
+        expect(cards()).toHaveLength(4);
+        expect((second.nativeElement as HTMLElement).querySelectorAll('app-transaction-card')).toHaveLength(9);
+      } finally {
+        second.destroy();
+      }
+    });
+  });
 });
 
 describe('Transactions - Edit navigation', () => {
@@ -220,7 +336,6 @@ describe('Transactions - Edit navigation', () => {
     }).compileComponents();
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
-    vi.spyOn(console, 'log').mockImplementation(() => {});
     fixture = TestBed.createComponent(Transactions);
     component = fixture.componentInstance;
     service = fixture.debugElement.injector.get(TransactionService);
@@ -258,7 +373,7 @@ describe('Transactions - Edit navigation', () => {
 
   it('should forward each rendered card ID through its output to the parent router', async () => {
     const buttons = editButtons();
-    const ids = component.filteredTransactions.map((transaction) => transaction.id);
+    const ids = component.filteredTransactions().map((transaction) => transaction.id);
     expect(ids.length).toBeGreaterThan(0);
     expect(buttons).toHaveLength(ids.length);
     for (const button of buttons) {
@@ -273,7 +388,7 @@ describe('Transactions - Edit navigation', () => {
     component.onTypeChange('expense');
     component.onCategoryChange('groceries');
     fixture.detectChanges();
-    const filtered = component.filteredTransactions;
+    const filtered = component.filteredTransactions();
     expect(filtered.length).toBeGreaterThan(0);
     expect(filtered.every((t) => t.type === 'expense' && t.category === 'groceries')).toBe(true);
     const buttons = editButtons();
@@ -334,7 +449,7 @@ describe('Transactions - Delete confirmation and integration', () => {
   }
 
   function requestDelete(id: number): void {
-    const index = component.filteredTransactions.findIndex(t => t.id === id);
+    const index = component.filteredTransactions().findIndex(t => t.id === id);
     if (index < 0) throw new Error(`Visible transaction not found: ${id}`);
     const button = cards()[index].querySelector<HTMLButtonElement>('.transaction-card__delete-button');
     if (!button) throw new Error('Delete button not found');
@@ -395,7 +510,7 @@ describe('Transactions - Delete confirmation and integration', () => {
     expect(remove).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
     expect(service.getAll()).toEqual(before);
-    expect(component.transactions).toEqual(before);
+    expect(component.transactions()).toEqual(before);
     expect(toast.notification()).toBeNull();
   });
 
@@ -437,7 +552,7 @@ describe('Transactions - Delete confirmation and integration', () => {
     expect(dialog.open).toBe(false);
     expect(remove).toHaveBeenCalledExactlyOnceWith(2);
     expect(service.getAll()).toEqual(before.filter(t => t.id !== 2));
-    expect(component.transactions).toEqual(service.getAll());
+    expect(component.transactions()).toEqual(service.getAll());
     expect(cards()).toHaveLength(11);
     expect(element('.transactions__result-count').textContent?.trim()).toBe('11 işlem bulundu.');
     expect(Array.from(cards()).some(card => card.textContent?.includes(before.find(t => t.id === 2)!.description))).toBe(false);
@@ -462,7 +577,7 @@ describe('Transactions - Delete confirmation and integration', () => {
     expect(remove).toHaveBeenCalledExactlyOnceWith(8);
     expect(component.selectedType()).toBe('expense');
     expect(component.selectedCategory()).toBe('groceries');
-    expect(component.filteredTransactions.map(t => t.id)).toEqual([2]);
+    expect(component.filteredTransactions().map(t => t.id)).toEqual([2]);
     expect(cards()).toHaveLength(1);
     expect(element<HTMLSelectElement>('#transaction-type-filter').value).toBe('expense');
     expect(element<HTMLSelectElement>('#transaction-category-filter').value).toBe('groceries');
@@ -476,7 +591,7 @@ describe('Transactions - Delete confirmation and integration', () => {
     confirm();
     requestDelete(8);
     confirm();
-    expect(component.filteredTransactions).toHaveLength(0);
+    expect(component.filteredTransactions()).toHaveLength(0);
     expect(service.getAll()).toHaveLength(10);
     expect(cards()).toHaveLength(0);
     expect(element('.transactions__empty-title').textContent?.trim()).toBe('İşlem bulunamadı');
@@ -487,10 +602,10 @@ describe('Transactions - Delete confirmation and integration', () => {
   });
 
   it('should show the empty state when the entire transaction list is deleted', () => {
-    const ids = component.transactions.map(t => t.id);
+    const ids = component.transactions().map(t => t.id);
     for (const id of ids) { requestDelete(id); confirm(); }
     expect(service.getAll()).toEqual([]);
-    expect(component.transactions).toEqual([]);
+    expect(component.transactions()).toEqual([]);
     expect(cards()).toHaveLength(0);
     expect(element('.transactions__result-count').textContent?.trim()).toBe('0 işlem bulundu.');
     expect(element('.transactions__empty-title').textContent?.trim()).toBe('İşlem bulunamadı');
@@ -524,12 +639,15 @@ describe('Transactions - Delete confirmation and integration', () => {
     expect(service.getAll()).toHaveLength(11);
   });
 
-  it('should refresh stale UI and show an error when the record is already missing', () => {
+  it('should react to external deletion before confirmation and show an error when the record is already missing', () => {
     requestDelete(2);
     service.deleteTransaction(2);
+    fixture.detectChanges();
+    expect(cards()).toHaveLength(11);
+    expect(component.transactions().some(t => t.id === 2)).toBe(false);
     const success = vi.spyOn(toast, 'success');
     confirm();
-    expect(component.transactions).toEqual(service.getAll());
+    expect(component.transactions()).toEqual(service.getAll());
     expect(cards()).toHaveLength(11);
     expect(success).not.toHaveBeenCalled();
     expect(toast.notification()).toMatchObject({ type: 'error', title: 'İşlem silinemedi!', message: 'Silinecek işlem bulunamadı.' });
@@ -546,7 +664,7 @@ describe('Transactions - Delete confirmation and integration', () => {
     confirm();
     expect(remove).toHaveBeenCalledExactlyOnceWith(2);
     expect(service.getAll()).toEqual(before);
-    expect(component.transactions).toEqual(before);
+    expect(component.transactions()).toEqual(before);
     expect(cards()).toHaveLength(12);
     expect(success).not.toHaveBeenCalled();
     expect(log).toHaveBeenCalledExactlyOnceWith('İşlem silinirken hata oluştu.', failure);
@@ -576,5 +694,17 @@ describe('Transactions - Delete confirmation and integration', () => {
     expect(add).not.toHaveBeenCalled();
     expect(update).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('should update cards after confirmed deletion without manually calling getAll', () => {
+    const readAll = vi.spyOn(service, 'getAll');
+    const before = component.transactions();
+    requestDelete(2);
+    confirm();
+    expect(readAll).not.toHaveBeenCalled();
+    expect(component.transactions()).not.toBe(before);
+    expect(component.transactions()).toEqual(before.filter(t => t.id !== 2));
+    expect(cards()).toHaveLength(11);
+    expect(element('.transactions__result-count').textContent?.trim()).toBe('11 işlem bulundu.');
   });
 });

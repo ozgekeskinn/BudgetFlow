@@ -1,4 +1,4 @@
-import { Service } from '@angular/core';
+import { computed, Service, signal } from '@angular/core';
 import { MOCK_TRANSACTIONS } from '../data/mock-transactions';
 import {
   type Transaction,
@@ -10,19 +10,22 @@ import { DATE_PATTERN } from '../constants/validation';
 
 @Service()
 export class TransactionService {
-  private transactions: Transaction[] = structuredClone(MOCK_TRANSACTIONS);
+  private readonly transactionsState = signal<Transaction[]>(structuredClone(MOCK_TRANSACTIONS));
+  readonly transactions = computed<readonly Transaction[]>(() =>
+    structuredClone(this.transactionsState()),
+  );
 
   private nextId: number =
-    this.transactions.reduce((maxId, transaction) => {
+    this.transactionsState().reduce((maxId, transaction) => {
       return Math.max(maxId, transaction.id);
     }, 0) + 1;
 
   getAll(): Transaction[] {
-    return structuredClone(this.transactions);
+    return structuredClone(this.transactionsState());
   }
 
   getById(id: number): Transaction | undefined {
-    const transaction = this.transactions.find((transaction) => transaction.id === id);
+    const transaction = this.transactionsState().find((transaction) => transaction.id === id);
 
     return transaction !== undefined ? structuredClone(transaction) : undefined;
   }
@@ -81,14 +84,16 @@ export class TransactionService {
     this.validateTransaction(data);
 
     const newTransaction: Transaction = { ...data, id: this.nextId };
-    this.transactions = [...this.transactions, newTransaction];
+    this.transactionsState.update((transactions) => {
+      return [...transactions, newTransaction];
+    });
     this.nextId++;
 
     return structuredClone(newTransaction);
   }
 
   updateTransaction(id: number, data: TransactionInput): Transaction | undefined {
-    const transactionIndex: number = this.transactions.findIndex(
+    const transactionIndex: number = this.transactionsState().findIndex(
       (transaction) => transaction.id === id,
     );
 
@@ -100,22 +105,26 @@ export class TransactionService {
 
     const updatedTransaction: Transaction = { ...data, id };
 
-    this.transactions = this.transactions.map((transaction, index) => {
-      if (index === transactionIndex) return updatedTransaction;
-      return transaction;
+    this.transactionsState.update((transactions) => {
+      return transactions.map((transaction, index) => {
+        if (index === transactionIndex) return updatedTransaction;
+        return transaction;
+      });
     });
 
     return structuredClone(updatedTransaction);
   }
 
   deleteTransaction(id: number): boolean {
-    const transactionExists: boolean = this.transactions.some((transaction) => {
+    const transactionExists: boolean = this.transactionsState().some((transaction) => {
       return transaction.id === id;
     });
 
     if (!transactionExists) return false;
 
-    this.transactions = this.transactions.filter((transaction) => transaction.id !== id);
+    this.transactionsState.update((transactions) => {
+      return transactions.filter((transaction) => transaction.id !== id);
+    });
     return true;
   }
 }

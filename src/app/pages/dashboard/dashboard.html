@@ -1,10 +1,102 @@
 <section class="page dashboard">
-  <header class="page__header dashboard__header">
-    <h2 class="page__title dashboard__title">
-      {{ pageTitle }}
-    </h2>
-    <p class="page__description dashboard__description">
-      {{ pageDescription }}
-    </p>
+  <header class="page__header">
+    <h2 class="page__title">{{ pageTitle }}</h2>
+    <p class="page__description">{{ pageDescription }}</p>
   </header>
+
+  <section class="dashboard__toolbar" aria-labelledby="dashboard-summary-title">
+    <div>
+      <h3 id="dashboard-summary-title" class="dashboard__section-title">Finansal Özet</h3>
+      <p class="dashboard__count">{{ monthlyTransactions().length }} işlem bulundu.</p>
+    </div>
+
+    <div class="dashboard__month-field">
+      <label for="dashboard-month" class="dashboard__month-label">Seçili Ay</label>
+      <input
+        type="month"
+        id="dashboard-month"
+        class="dashboard__month-input"
+        #monthInput
+        [value]="selectedMonth()"
+        (change)="onMonthChange(monthInput.value); monthInput.value = selectedMonth()"
+      />
+    </div>
+  </section>
+
+  <section class="dashboard__summary" aria-label="Aylık finansal özet kartları">
+    <article class="dashboard__card dashboard__card--income">
+      <span class="dashboard__card-icon" aria-hidden="true">↗</span>
+      <h3 class="dashboard__card-title">Toplam Gelir</h3>
+      <p class="dashboard__card-value">{{ totalIncome() | number: '1.2-2' : 'tr' }} ₺</p>
+      <p class="dashboard__card-description">Aylık toplam kazanç</p>
+    </article>
+
+    <article class="dashboard__card dashboard__card--expense">
+      <span class="dashboard__card-icon" aria-hidden="true">↙</span>
+      <h3 class="dashboard__card-title">Toplam Gider</h3>
+      <p class="dashboard__card-value">{{ totalExpense() | number: '1.2-2' : 'tr' }} ₺</p>
+      <p class="dashboard__card-description">Aylık toplam harcama</p>
+    </article>
+
+    <article
+      class="dashboard__card dashboard__card--balance"
+      [class.dashboard__card--negative]="balance() < 0"
+    >
+      <span class="dashboard__card-icon" aria-hidden="true">₺</span>
+      <h3 class="dashboard__card-title">Kalan Bakiye</h3>
+      <p class="dashboard__card-value">{{ balance() | number: '1.2-2' : 'tr' }} ₺</p>
+      <p class="dashboard__card-description">Gelir ve gider farkı</p>
+    </article>
+
+    <article class="dashboard__card dashboard__card--percentage">
+      <span class="dashboard__card-icon" aria-hidden="true">%</span>
+      <h3 class="dashboard__card-title">Harcama Oranı</h3>
+      <p class="dashboard__card-value">
+        @if (totalIncome() === 0 && totalExpense() > 0) {
+          —
+        } @else {
+          %{{ expensePercentage() | number: '1.2-2' : 'tr' }}
+        }
+      </p>
+      <p class="dashboard__card-description">Gelirin harcanan kısmı</p>
+    </article>
+  </section>
+
+  <section class="dashboard__spending" aria-labelledby="dashboard-spending-title">
+    <h3 id="dashboard-spending-title" class="dashboard__section-title">Aylık Harcama Durumu</h3>
+
+    <div class="dashboard__spending-header">
+      <span class="dashboard__spending-label">Gelirin harcanan kısmı</span>
+      <span class="dashboard__spending-percentage">
+        @if (totalIncome() === 0 && totalExpense() > 0) {
+          —
+        } @else {
+          %{{ expensePercentage() | number: '1.2-2' : 'tr' }}
+        }
+      </span>
+    </div>
+
+    @if (totalIncome() === 0 && totalExpense() > 0) {
+      <p class="dashboard__notice">
+        Bu ay gelir kaydı bulunmadığı için harcama oranı hesaplanamıyor.
+      </p>
+    } @else {
+      <progress
+        class="dashboard__progress"
+        max="100"
+        [value]="expensePercentage()"
+        [class.dashboard__progress--over]="expensePercentage() > 100"
+        aria-label="Aylık harcama oranı"
+      ></progress>
+
+      @if (expensePercentage() > 100) {
+        <p class="dashboard__notice">Dikkat! Bu ay harcamaların gelirlerini aşıyor.</p>
+      }
+    }
+
+    <div class="dashboard__spending-footer">
+      <span>Harcanan: {{ totalExpense() | number: '1.2-2' : 'tr' }} ₺</span>
+      <span>Kalan: {{ balance() | number: '1.2-2' : 'tr' }} ₺</span>
+    </div>
+  </section>
 </section>
