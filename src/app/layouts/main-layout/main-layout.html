@@ -1,7 +1,7 @@
 <div class="layout">
-  <app-header />
+  <app-header #header [isMenuOpen]="isMenuOpen()" (menuToggleRequested)="toggleMenu()" />
   <div class="layout__body">
-    <app-sidebar />
+    <app-sidebar [isMenuOpen]="isMenuOpen()" (menuClosed)="closeMenu(); header.focusMenuToggle()" />
     <main class="layout__content">
       <router-outlet></router-outlet>
     </main>

@@ -1,23 +1,109 @@
-<aside class="sidebar">
-  <nav class="sidebar__nav">
-    <h2 class="sidebar__title">{{ menuTitle }}</h2>
-    <ul class="sidebar__menu">
-      @for (menuItem of menuItems; track menuItem.id) {
-        <li class="sidebar__item">
-          <a
-            class="sidebar__link"
-            [routerLink]="menuItem.path"
-            routerLinkActive="sidebar__link--active"
-            [routerLinkActiveOptions]="{ exact: true }"
-          >
-            {{ menuItem.label }}
-          </a>
-        </li>
-      }
-    </ul>
-  </nav>
+<aside class="sidebar" (keydown.escape)="onMenuEscape($event)">
+  @if (isMenuOpen()) {
+    <button
+      type="button"
+      class="sidebar__backdrop"
+      aria-label="Menüyü kapat"
+      tabindex="-1"
+      (click)="closeMenu()"
+    ></button>
+  }
 
-  <footer class="sidebar__footer">
-    <p class="sidebar__version">BudgetFlow · {{ appVersion }}</p>
-  </footer>
+  <div id="sidebar-content" class="sidebar__content" [class.sidebar__content--open]="isMenuOpen()">
+    <div class="sidebar__drawer-header">
+      <div class="sidebar__drawer-brand">
+        <span class="sidebar__drawer-logo">BF</span>
+        <strong>BudgetFlow</strong>
+      </div>
+
+      <button
+        type="button"
+        class="sidebar__drawer-close"
+        aria-label="Menüyü kapat"
+        (click)="closeMenu()"
+      >
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar__nav" aria-labelledby="sidebar-title">
+      <h2 id="sidebar-title" class="sidebar__title">{{ menuTitle }}</h2>
+
+      @for (group of menuGroups; track group.id) {
+        <section class="sidebar__group" [attr.aria-labelledby]="'sidebar-group-' + group.id">
+          <h3 class="sidebar__group-title" [id]="'sidebar-group-' + group.id">
+            {{ group.title }}
+          </h3>
+
+          <ul class="sidebar__menu">
+            @for (menuItem of group.items; track menuItem.id) {
+              <li class="sidebar__item">
+                <a
+                  class="sidebar__link"
+                  [routerLink]="menuItem.path"
+                  routerLinkActive="sidebar__link--active"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  ariaCurrentWhenActive="page"
+                  (click)="closeMenu()"
+                >
+                  <svg
+                    class="sidebar__icon"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path [attr.d]="menuItem.iconPath" />
+                  </svg>
+
+                  <span class="sidebar__label">{{ menuItem.label }}</span>
+
+                  <svg
+                    class="sidebar__chevron"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </nav>
+
+    <footer class="sidebar__footer">
+      <div class="sidebar__app-mark" aria-hidden="true">BF</div>
+      <div class="sidebar__footer-text">
+        <p class="sidebar__version">BudgetFlow · {{ appVersion }}</p>
+        <p class="sidebar__subtitle">Kişisel Finans Yönetimi</p>
+      </div>
+    </footer>
+  </div>
 </aside>
