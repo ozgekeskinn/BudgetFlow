@@ -1,7 +1,8 @@
 import { Component, ElementRef, input, output, viewChild } from '@angular/core';
+import { LucideMenu } from '@lucide/angular';
 
 @Component({
-  imports: [],
+  imports: [LucideMenu],
   selector: 'app-header',
   styleUrl: './header.css',
   templateUrl: './header.html',

@@ -1,10 +1,274 @@
-<section class="page goals">
-  <header class="page__header goals__header">
-    <h2 class="page__title goals__title">
-      {{ pageTitle }}
-    </h2>
-    <p class="page__description goals__description">
-      {{ pageDescription }}
-    </p>
+<section class="page goals-page">
+  <header class="page__header goals-page__header">
+    <div>
+      <h1 class="page__title">{{ pageTitle }}</h1>
+      <p class="page__description">{{ pageDescription }}</p>
+    </div>
+
+    <button type="button" class="goals__button goals__button--primary" (click)="onAddGoal()">
+      <svg lucideCirclePlus [size]="20" aria-hidden="true"></svg>
+      Yeni Hedef
+    </button>
   </header>
+
+  <div class="goals__summary-grid">
+    <app-summary-card
+      title="Toplam Hedef"
+      [value]="totalGoals()"
+      [icon]="targetIcon"
+      color="blue"
+    />
+
+    <app-summary-card
+      title="Toplam Birikim"
+      [value]="formattedTotalSavings()"
+      [icon]="walletIcon"
+      color="green"
+    />
+
+    <app-summary-card
+      title="Tamamlanan"
+      [value]="completedGoalsLabel()"
+      [icon]="completedIcon"
+      color="purple"
+    />
+  </div>
+
+  <div class="goals__section-header">
+    <div>
+      <h2>Birikim Hedeflerim</h2>
+      <p>Hedeflerini yönet ve birikim ilerlemeni takip et.</p>
+    </div>
+
+    <span class="goals__count"> {{ totalGoals() }} hedef </span>
+  </div>
+
+  <div class="goals__grid">
+    @for (goal of goalSummaries(); track goal.id) {
+      <article class="goal-card" [class.goal-card--completed]="goal.isCompleted">
+        <div class="goal-card__header">
+          <div class="goal-card__icon">
+            @if (goal.isCompleted) {
+              <svg lucideCircleCheck [size]="24" aria-hidden="true"></svg>
+            } @else {
+              <svg lucideTarget [size]="24" aria-hidden="true"></svg>
+            }
+          </div>
+
+          <div class="goal-card__actions">
+            <button
+              type="button"
+              class="goal-card__action goal-card__action--edit"
+              [attr.aria-label]="goal.name + ' hedefini düzenle'"
+              title="Hedefi düzenle"
+              (click)="onEditGoal(goal.id)"
+            >
+              <svg lucidePencil [size]="18" aria-hidden="true"></svg>
+            </button>
+
+            <button
+              type="button"
+              class="goal-card__action goal-card__action--delete"
+              [attr.aria-label]="goal.name + ' hedefini sil'"
+              title="Hedefi sil"
+              (click)="onDeleteGoal(goal.id)"
+            >
+              <svg lucideTrash2 [size]="18" aria-hidden="true"></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="goal-card__heading">
+          <h3 class="goal-card__name">{{ goal.name }}</h3>
+
+          <span class="goal-card__status">
+            <span class="goal-card__status-dot"></span>
+
+            @if (goal.isCompleted) {
+              Tamamlandı
+            } @else {
+              Birikim devam ediyor
+            }
+          </span>
+        </div>
+
+        <div class="goal-card__financial">
+          <span class="goal-card__label">Mevcut birikim</span>
+
+          <p class="goal-card__saved">
+            {{
+              goal.savedAmount.toLocaleString('tr-TR', {
+                maximumFractionDigits: 2,
+              })
+            }}
+            ₺
+          </p>
+
+          <p class="goal-card__target">
+            Hedef:
+            {{
+              goal.targetAmount.toLocaleString('tr-TR', {
+                maximumFractionDigits: 2,
+              })
+            }}
+            ₺
+          </p>
+        </div>
+
+        <div class="goal-card__progress-section">
+          <div class="goal-card__progress-header">
+            <span>İlerleme</span>
+
+            <strong class="goal-card__percentage">
+              %{{
+                goal.percentage.toLocaleString('tr-TR', {
+                  maximumFractionDigits: 2,
+                })
+              }}
+            </strong>
+          </div>
+
+          <progress
+            class="goal-card__progress"
+            [value]="goal.percentage"
+            [max]="100"
+            [attr.aria-label]="goal.name + ' hedefinin ilerleme durumu'"
+          ></progress>
+
+          <div class="goal-card__remaining">
+            <span>Kalan tutar</span>
+
+            <strong>
+              {{
+                goal.remaining.toLocaleString('tr-TR', {
+                  maximumFractionDigits: 2,
+                })
+              }}
+              ₺
+            </strong>
+          </div>
+        </div>
+
+        <div class="goal-card__footer">
+          @if (goal.isCompleted) {
+            <div class="goal-card__completed-message">
+              <svg lucideCircleCheck [size]="20" aria-hidden="true"></svg>
+
+              Hedef Tamamlandı
+            </div>
+          } @else if (activeSavingsGoalId() === goal.id) {
+            <form
+              class="savings-form"
+              (submit)="$event.preventDefault(); onSubmitSavings()"
+              novalidate
+            >
+              <div class="savings-form__field">
+                <label [attr.for]="'savings-amount-' + goal.id"> Eklenecek birikim tutarı </label>
+
+                <div class="savings-form__input-wrapper">
+                  <input
+                    [id]="'savings-amount-' + goal.id"
+                    type="number"
+                    step="any"
+                    inputmode="decimal"
+                    placeholder="Örn. 1000"
+                    [formControl]="savingsAmount"
+                    [class.savings-form__input--invalid]="
+                      savingsAmount.invalid && (savingsAmount.touched || savingsAmount.dirty)
+                    "
+                    [attr.aria-invalid]="
+                      savingsAmount.invalid && (savingsAmount.touched || savingsAmount.dirty)
+                    "
+                    [attr.aria-describedby]="
+                      savingsAmount.invalid && (savingsAmount.touched || savingsAmount.dirty)
+                        ? 'savings-error-' + goal.id
+                        : null
+                    "
+                  />
+
+                  <span class="savings-form__currency">₺</span>
+                </div>
+
+                @if (savingsAmount.invalid && (savingsAmount.touched || savingsAmount.dirty)) {
+                  <p class="savings-form__error" [id]="'savings-error-' + goal.id">
+                    @if (savingsAmount.hasError('required')) {
+                      Birikim tutarı boş bırakılamaz.
+                    } @else {
+                      Birikim tutarı sıfırdan büyük ve geçerli bir sayı olmalıdır.
+                    }
+                  </p>
+                }
+              </div>
+
+              <p class="savings-form__hint">
+                Ekleyebileceğin maksimum tutar:
+                <strong>
+                  {{
+                    goal.remaining.toLocaleString('tr-TR', {
+                      maximumFractionDigits: 2,
+                    })
+                  }}
+                  ₺
+                </strong>
+              </p>
+
+              @if (savingsError(); as error) {
+                <div class="savings-form__service-error" role="alert">
+                  <svg lucideCircleAlert [size]="18" aria-hidden="true"></svg>
+
+                  <span>{{ error }}</span>
+                </div>
+              }
+
+              <div class="savings-form__actions">
+                <button
+                  type="button"
+                  class="goals__button goals__button--secondary"
+                  (click)="onCancelSavings()"
+                >
+                  Vazgeç
+                </button>
+
+                <button type="submit" class="goals__button goals__button--primary">
+                  Birikimi Kaydet
+                </button>
+              </div>
+            </form>
+          } @else {
+            <button type="button" class="goal-card__add-savings" (click)="onOpenSavings(goal.id)">
+              <svg lucidePlus [size]="20" aria-hidden="true"></svg>
+              Birikim Ekle
+            </button>
+          }
+        </div>
+      </article>
+    } @empty {
+      <div class="goals__empty">
+        <div class="goals__empty-icon">
+          <svg lucideTarget [size]="40" aria-hidden="true"></svg>
+        </div>
+
+        <h2>Henüz bir finansal hedefin yok</h2>
+
+        <p>İlk finansal hedefini oluşturarak birikim yolculuğuna başla.</p>
+
+        <button type="button" class="goals__button goals__button--primary" (click)="onAddGoal()">
+          <svg lucideCirclePlus [size]="20" aria-hidden="true"></svg>
+          İlk Hedefini Oluştur
+        </button>
+      </div>
+    }
+  </div>
+
+  <app-modal
+    #deleteModal
+    type="warning"
+    title="Finansal hedefi sil"
+    message="Bu hedefi silmek istediğine emin misin? Hedefe ait birikim bilgileri de silinecektir. Bu işlem geri alınamaz."
+    confirmText="Sil"
+    cancelText="Vazgeç"
+    [showCancelButton]="true"
+    (confirmed)="onConfirmDelete()"
+    (cancelled)="onCancelDelete()"
+  />
 </section>

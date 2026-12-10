@@ -1,0 +1,10 @@
+<article class="summary-card" [attr.data-color]="color()">
+  <div class="summary-card__icon">
+    <svg [lucideIcon]="icon()" [size]="24" [strokeWidth]="1.8" aria-hidden="true"></svg>
+  </div>
+
+  <div class="summary-card__content">
+    <p class="summary-card__title">{{ title() }}</p>
+    <p class="summary-card__value">{{ value() }}</p>
+  </div>
+</article>

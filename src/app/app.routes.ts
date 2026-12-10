@@ -9,6 +9,7 @@ import { Users } from './pages/users/users';
 import { Settings } from './pages/settings/settings';
 import { Login } from './pages/login/login';
 import { BudgetForm } from './pages/budget-form/budget-form';
+import { GoalForm } from './pages/goal-form/goal-form';
 
 export const routes: Routes = [
   {
@@ -55,6 +56,14 @@ export const routes: Routes = [
       {
         path: 'goals',
         component: Goals,
+      },
+      {
+        path: 'goals/add',
+        component: GoalForm,
+      },
+      {
+        path: 'goals/edit/:id',
+        component: GoalForm,
       },
       {
         path: 'users',

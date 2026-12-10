@@ -1,0 +1,145 @@
+<section class="page goal-form-page">
+  <header class="page__header goal-form-page__header">
+    <div class="goal-form-page__heading">
+      <div class="goal-form-page__icon">
+        <svg lucideTarget [size]="28" aria-hidden="true"></svg>
+      </div>
+
+      <div>
+        <h1 class="page__title">{{ pageTitle }}</h1>
+        <p class="page__description">{{ pageDescription }}</p>
+      </div>
+    </div>
+  </header>
+
+  @if (loadError() !== null) {
+    <div class="goal-form__load-error" role="alert">
+      <svg lucideCircleAlert [size]="36" aria-hidden="true"></svg>
+      <h2>Hedef yüklenemedi</h2>
+
+      @if (loadError() === 'invalid-id') {
+        <p>Geçersiz bir hedef ID değeri girdiniz.</p>
+      } @else {
+        <p>Aradığınız finansal hedef bulunamadı.</p>
+      }
+
+      <button
+        type="button"
+        class="goal-form__button goal-form__button--primary"
+        (click)="onCancel()"
+      >
+        <svg lucideArrowLeft [size]="18" aria-hidden="true"></svg>
+        Finansal Hedeflere Dön
+      </button>
+    </div>
+  } @else {
+    <form class="goal-form" [formGroup]="goalForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="goal-form__header">
+        <h2 class="goal-form__title">{{ formSectionTitle }}</h2>
+        <p class="goal-form__description">
+          Finansal hedefinin adını ve ulaşmak istediğin tutarı belirle.
+        </p>
+      </div>
+
+      <div class="goal-form__body">
+        <div class="goal-form__field">
+          <label for="goal-name"> Hedef adı <span class="goal-form__required">*</span> </label>
+
+          <input
+            id="goal-name"
+            type="text"
+            formControlName="name"
+            placeholder="Örn. Yeni Bilgisayar"
+            [class.goal-form__input--invalid]="shouldShowError(goalForm.controls.name)"
+            [attr.aria-invalid]="shouldShowError(goalForm.controls.name)"
+            [attr.aria-describedby]="
+              shouldShowError(goalForm.controls.name) ? 'goal-name-error' : null
+            "
+          />
+
+          @if (shouldShowError(goalForm.controls.name)) {
+            <p id="goal-name-error" class="goal-form__error">Hedef adı boş bırakılamaz.</p>
+          }
+        </div>
+
+        <div class="goal-form__field">
+          <label for="goal-amount">
+            Hedef tutarı
+            <span class="goal-form__required">*</span>
+          </label>
+
+          <div class="goal-form__amount-wrapper">
+            <input
+              id="goal-amount"
+              type="number"
+              formControlName="targetAmount"
+              placeholder="Örn. 30000"
+              step="any"
+              inputmode="decimal"
+              [class.goal-form__input--invalid]="shouldShowError(goalForm.controls.targetAmount)"
+              [attr.aria-invalid]="shouldShowError(goalForm.controls.targetAmount)"
+              [attr.aria-describedby]="
+                shouldShowError(goalForm.controls.targetAmount) ? 'goal-amount-error' : null
+              "
+            />
+
+            <span class="goal-form__currency">₺</span>
+          </div>
+
+          @if (shouldShowError(goalForm.controls.targetAmount)) {
+            <p id="goal-amount-error" class="goal-form__error">
+              @if (goalForm.controls.targetAmount.hasError('required')) {
+                Hedef tutarı boş bırakılamaz.
+              } @else {
+                Hedef tutarı sıfırdan büyük ve geçerli bir sayı olmalıdır.
+              }
+            </p>
+          }
+        </div>
+
+        <div class="goal-form__info">
+          <svg lucidePiggyBank [size]="24" aria-hidden="true"></svg>
+
+          <div>
+            <h3>Birikim hakkında</h3>
+            <p>
+              @if (isEditMode) {
+                Mevcut birikim miktarın korunacaktır. Yeni hedef tutarı, mevcut birikim miktarından
+                küçük olamaz.
+              } @else {
+                Yeni hedefler 0 TL birikim ile başlar. Hedefini oluşturduktan sonra dilediğin zaman
+                birikim ekleyebilirsin.
+              }
+            </p>
+          </div>
+        </div>
+
+        @if (submitError(); as error) {
+          <div class="goal-form__submit-error" role="alert">
+            <svg lucideCircleAlert [size]="20" aria-hidden="true"></svg>
+            <span>{{ error }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="goal-form__actions">
+        <button
+          type="button"
+          class="goal-form__button goal-form__button--secondary"
+          (click)="onCancel()"
+        >
+          Vazgeç
+        </button>
+
+        <button type="submit" class="goal-form__button goal-form__button--primary">
+          @if (isEditMode) {
+            <svg lucideCheck [size]="18" aria-hidden="true"></svg>
+          } @else {
+            <svg lucideCirclePlus [size]="18" aria-hidden="true"></svg>
+          }
+          {{ submitButtonText }}
+        </button>
+      </div>
+    </form>
+  }
+</section>
