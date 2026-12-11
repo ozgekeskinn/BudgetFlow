@@ -1,13 +1,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BudgetForm } from './budget-form';
 import { BudgetService } from '../../services/budget-service';
 import { ToastService } from '../../services/toast-service';
 import { EXPENSE_CATEGORIES } from '../../models/transaction.model';
 import { getCurrentMonth } from '../../utils/date.utils';
 import type { BudgetInput } from '../../models/budget.model';
+import { STORAGE_KEYS } from '../../constants/storage-keys';
+
+// Test isolation: her test temiz storage ile başlar ve mock verileri yükler.
+beforeEach(() => {
+  localStorage.removeItem(STORAGE_KEYS.TRANSACTIONS);
+  localStorage.removeItem(STORAGE_KEYS.BUDGETS);
+  localStorage.removeItem(STORAGE_KEYS.GOALS);
+});
+
 
 describe('BudgetForm', () => {
   let fixture: ComponentFixture<BudgetForm>;

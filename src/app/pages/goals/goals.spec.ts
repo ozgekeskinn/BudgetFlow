@@ -4,6 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Goals } from './goals';
 import { GoalService } from '../../services/goal-service';
 import { ToastService } from '../../services/toast-service';
+import { STORAGE_KEYS } from '../../constants/storage-keys';
+
+// Test isolation: her test temiz storage ile başlar ve mock verileri yükler.
+beforeEach(() => {
+  localStorage.removeItem(STORAGE_KEYS.TRANSACTIONS);
+  localStorage.removeItem(STORAGE_KEYS.BUDGETS);
+  localStorage.removeItem(STORAGE_KEYS.GOALS);
+});
+
 
 describe('Goals', () => {
   let fixture: ComponentFixture<Goals>;

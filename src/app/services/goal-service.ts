@@ -1,10 +1,17 @@
-import { computed, Service, signal } from '@angular/core';
+import { computed, Service, signal, inject, effect } from '@angular/core';
 import type { Goal, GoalInput } from '../models/goal.model';
 import { MOCK_GOALS } from '../data/mock-goals';
 
+import { StorageService } from './storage-service';
+import { STORAGE_KEYS } from '../constants/storage-keys';
+import { isValidStoredArray, isValidStoredGoal } from '../utils/storage.utils';
+
 @Service()
 export class GoalService {
-  private readonly goalsState = signal<Goal[]>(structuredClone(MOCK_GOALS));
+  private readonly storageService = inject(StorageService);
+  private persistenceEnabled: boolean = true;
+
+  private readonly goalsState = signal<Goal[]>(this.loadInitialGoals());
 
   readonly goals = computed<readonly Goal[]>(() => structuredClone(this.goalsState()));
 
@@ -12,6 +19,13 @@ export class GoalService {
     this.goalsState().reduce((maxId, goal) => {
       return Math.max(maxId, goal.id);
     }, 0) + 1;
+
+  constructor() {
+    effect(() => {
+      const goals = this.goalsState();
+      this.saveGoals(goals);
+    });
+  }
 
   getAll(): Goal[] {
     return structuredClone(this.goalsState());
@@ -112,5 +126,34 @@ export class GoalService {
     });
 
     return structuredClone(savedGoal);
+  }
+
+  private loadInitialGoals(): Goal[] {
+    try {
+      const storedGoals = this.storageService.get<unknown>(STORAGE_KEYS.GOALS);
+
+      if (isValidStoredArray(storedGoals, isValidStoredGoal)) {
+        return storedGoals;
+      }
+
+      if (this.storageService.has(STORAGE_KEYS.GOALS)) {
+        this.persistenceEnabled = false;
+        console.warn('Kayıtlı hedef verileri geçersiz.');
+      }
+    } catch (error: unknown) {
+      this.persistenceEnabled = false;
+      console.error('Hedef verileri okunamadı.', error);
+    }
+
+    return structuredClone(MOCK_GOALS);
+  }
+
+  private saveGoals(goals: Goal[]): void {
+    if (!this.persistenceEnabled) return;
+    try {
+      this.storageService.set(STORAGE_KEYS.GOALS, goals);
+    } catch (error: unknown) {
+      console.error('Hedef verileri kaydedilemedi.', error);
+    }
   }
 }

@@ -6,6 +6,15 @@ import { BudgetService } from '../../services/budget-service';
 import { TransactionService } from '../../services/transaction-service';
 import { ToastService } from '../../services/toast-service';
 import { getCurrentMonth } from '../../utils/date.utils';
+import { STORAGE_KEYS } from '../../constants/storage-keys';
+
+// Test isolation: her test temiz storage ile başlar ve mock verileri yükler.
+beforeEach(() => {
+  localStorage.removeItem(STORAGE_KEYS.TRANSACTIONS);
+  localStorage.removeItem(STORAGE_KEYS.BUDGETS);
+  localStorage.removeItem(STORAGE_KEYS.GOALS);
+});
+
 
 describe('Budgets', () => {
   let fixture: ComponentFixture<Budgets>;

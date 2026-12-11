@@ -1,4 +1,4 @@
-import { computed, Service, signal } from '@angular/core';
+import { computed, Service, signal, inject, effect } from '@angular/core';
 import { MOCK_TRANSACTIONS } from '../data/mock-transactions';
 import {
   type Transaction,
@@ -6,11 +6,19 @@ import {
   INCOME_CATEGORIES,
   EXPENSE_CATEGORIES,
 } from '../models/transaction.model';
-import { DATE_PATTERN } from '../constants/validation';
+
+import { getDateValidationError } from '../utils/date.utils';
+
+import { StorageService } from './storage-service';
+import { STORAGE_KEYS } from '../constants/storage-keys';
+import { isValidStoredArray, isValidStoredTransaction } from '../utils/storage.utils';
 
 @Service()
 export class TransactionService {
-  private readonly transactionsState = signal<Transaction[]>(structuredClone(MOCK_TRANSACTIONS));
+  private readonly storageService = inject(StorageService);
+  private persistenceEnabled: boolean = true;
+
+  private readonly transactionsState = signal<Transaction[]>(this.loadInitialTransactions());
   readonly transactions = computed<readonly Transaction[]>(() =>
     structuredClone(this.transactionsState()),
   );
@@ -19,6 +27,14 @@ export class TransactionService {
     this.transactionsState().reduce((maxId, transaction) => {
       return Math.max(maxId, transaction.id);
     }, 0) + 1;
+
+  constructor() {
+    effect(() => {
+      const transactions = this.transactionsState();
+
+      this.saveTransactions(transactions);
+    });
+  }
 
   getAll(): Transaction[] {
     return structuredClone(this.transactionsState());
@@ -59,23 +75,13 @@ export class TransactionService {
     }
 
     // Tarih formatı doğrulaması
-    if (!DATE_PATTERN.test(data.date)) {
+    const dateError = getDateValidationError(data.date);
+
+    if (dateError === 'invalid-format') {
       throw new Error('Tarih YYYY-MM-DD formatında olmalıdır.');
     }
 
-    // String tarih değerini Date nesnesine dönüştür.
-    const parsedDate = new Date(`${data.date}T00:00:00.000Z`);
-
-    // Geçersiz Date nesnesi kontrolü
-    if (Number.isNaN(parsedDate.getTime())) {
-      throw new Error('Geçersiz işlem tarihi.');
-    }
-
-    // Tarihi tekrar YYYY-MM-DD formatına dönüştür.
-    const normalizedDate: string = parsedDate.toISOString().slice(0, 10);
-
-    // Tarihin dönüştürme sırasında değişip değişmediğini kontrol et.
-    if (normalizedDate !== data.date) {
+    if (dateError === 'invalid-date') {
       throw new Error('Geçersiz işlem tarihi.');
     }
   }
@@ -126,5 +132,37 @@ export class TransactionService {
       return transactions.filter((transaction) => transaction.id !== id);
     });
     return true;
+  }
+
+  private loadInitialTransactions(): Transaction[] {
+    try {
+      const storedTransactions = this.storageService.get<unknown>(STORAGE_KEYS.TRANSACTIONS);
+
+      if (isValidStoredArray(storedTransactions, isValidStoredTransaction)) {
+        return storedTransactions;
+      }
+
+      if (this.storageService.has(STORAGE_KEYS.TRANSACTIONS)) {
+        this.persistenceEnabled = false;
+
+        console.warn('Kayıtlı işlem verileri geçersiz.');
+      }
+    } catch (error: unknown) {
+      this.persistenceEnabled = false;
+
+      console.error('İşlem verileri okunamadı.', error);
+    }
+
+    return structuredClone(MOCK_TRANSACTIONS);
+  }
+
+  private saveTransactions(transactions: Transaction[]): void {
+    if (!this.persistenceEnabled) return;
+
+    try {
+      this.storageService.set(STORAGE_KEYS.TRANSACTIONS, transactions);
+    } catch (error: unknown) {
+      console.error('İşlem verileri kaydedilemedi.', error);
+    }
   }
 }

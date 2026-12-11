@@ -3,6 +3,15 @@ import { Dashboard } from './dashboard';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TransactionService } from '../../services/transaction-service';
 import type { TransactionInput } from '../../models/transaction.model';
+import { STORAGE_KEYS } from '../../constants/storage-keys';
+
+// Test isolation: her test temiz storage ile başlar ve mock verileri yükler.
+beforeEach(() => {
+  localStorage.removeItem(STORAGE_KEYS.TRANSACTIONS);
+  localStorage.removeItem(STORAGE_KEYS.BUDGETS);
+  localStorage.removeItem(STORAGE_KEYS.GOALS);
+});
+
 
 describe('Dashboard', () => {
   let component: Dashboard;

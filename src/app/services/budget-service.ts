@@ -1,11 +1,18 @@
-import { computed, Service, signal } from '@angular/core';
+import { computed, inject, Service, signal, effect } from '@angular/core';
 import type { Budget, BudgetInput } from '../models/budget.model';
 import { MOCK_BUDGETS } from '../data/mock-budgets';
 import { isExpenseCategory } from '../utils/transaction.utils';
 
+import { StorageService } from './storage-service';
+import { STORAGE_KEYS } from '../constants/storage-keys';
+import { isValidStoredBudgetArray } from '../utils/storage.utils';
+
 @Service()
 export class BudgetService {
-  private readonly budgetsState = signal<Budget[]>(structuredClone(MOCK_BUDGETS));
+  private readonly storageService = inject(StorageService);
+  private persistenceEnabled: boolean = true;
+
+  private readonly budgetsState = signal<Budget[]>(this.loadInitialBudgets());
 
   readonly budgets = computed<readonly Budget[]>(() => structuredClone(this.budgetsState()));
 
@@ -13,6 +20,13 @@ export class BudgetService {
     this.budgetsState().reduce((maxId, budget) => {
       return Math.max(maxId, budget.id);
     }, 0) + 1;
+
+  constructor() {
+    effect(() => {
+      const budgets = this.budgetsState();
+      this.saveBudgets(budgets);
+    });
+  }
 
   getAll(): Budget[] {
     return structuredClone(this.budgetsState());
@@ -92,5 +106,33 @@ export class BudgetService {
     });
 
     return true;
+  }
+
+  private loadInitialBudgets(): Budget[] {
+    try {
+      const storedBudgets = this.storageService.get<unknown>(STORAGE_KEYS.BUDGETS);
+
+      if (isValidStoredBudgetArray(storedBudgets)) {
+        return storedBudgets;
+      }
+
+      if (this.storageService.has(STORAGE_KEYS.BUDGETS)) {
+        this.persistenceEnabled = false;
+        console.warn('Kayıtlı bütçe verileri geçersiz.');
+      }
+    } catch (error: unknown) {
+      this.persistenceEnabled = false;
+      console.error('Bütçe verileri okunamadı.', error);
+    }
+    return structuredClone(MOCK_BUDGETS);
+  }
+
+  private saveBudgets(budgets: Budget[]): void {
+    if (!this.persistenceEnabled) return;
+    try {
+      this.storageService.set(STORAGE_KEYS.BUDGETS, budgets);
+    } catch (error: unknown) {
+      console.error('Bütçe verileri kaydedilemedi.', error);
+    }
   }
 }

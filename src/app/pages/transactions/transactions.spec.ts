@@ -6,6 +6,15 @@ import { TransactionService } from '../../services/transaction-service';
 import { ToastService } from '../../services/toast-service';
 
 import { INCOME_CATEGORIES, EXPENSE_CATEGORIES } from '../../models/transaction.model';
+import { STORAGE_KEYS } from '../../constants/storage-keys';
+
+// Test isolation: her test temiz storage ile başlar ve mock verileri yükler.
+beforeEach(() => {
+  localStorage.removeItem(STORAGE_KEYS.TRANSACTIONS);
+  localStorage.removeItem(STORAGE_KEYS.BUDGETS);
+  localStorage.removeItem(STORAGE_KEYS.GOALS);
+});
+
 
 // Listing and filtering regression tests adapted to the reactive Signal API.
 describe('Transactions - Listing and filtering', () => {
