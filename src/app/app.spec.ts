@@ -1,17 +1,17 @@
-import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from './app';
-import { routes } from './app.routes';
+import { appConfig } from './app.config';
+import { SettingsService } from './services/settings-service';
 import { AuthService } from './services/auth-service';
 import { Header } from './components/header/header';
 import { Login } from './pages/login/login';
 import { STORAGE_KEYS } from './constants/storage-keys';
 
-const isolatedKeys = [STORAGE_KEYS.AUTH, STORAGE_KEYS.TRANSACTIONS, STORAGE_KEYS.BUDGETS, STORAGE_KEYS.GOALS];
+const isolatedKeys = [STORAGE_KEYS.AUTH, STORAGE_KEYS.TRANSACTIONS, STORAGE_KEYS.BUDGETS, STORAGE_KEYS.GOALS, STORAGE_KEYS.SETTINGS];
 const protectedUrls = [
   '/dashboard', '/transactions', '/transactions/add', '/transactions/edit/1',
   '/budgets', '/budgets/add', '/budgets/edit/1', '/goals', '/goals/add',
@@ -22,12 +22,16 @@ describe('App - authentication and real route configuration', () => {
   let fixture: ComponentFixture<App>;
   let router: Router;
   let http: HttpTestingController;
+  let originalAttribute: string | null;
 
   beforeEach(async () => {
+    originalAttribute = document.documentElement.getAttribute('data-theme');
     isolatedKeys.forEach(key => localStorage.removeItem(key));
+    // Seed before TestBed runs the real app initializer.
+    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({ theme: 'dark' }));
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+      providers: [...appConfig.providers, provideHttpClientTesting()],
     }).compileComponents();
     router = TestBed.inject(Router);
     http = TestBed.inject(HttpTestingController);
@@ -35,7 +39,10 @@ describe('App - authentication and real route configuration', () => {
 
   afterEach(() => {
     try { http.verify(); } finally {
+      TestBed.resetTestingModule();
       isolatedKeys.forEach(key => localStorage.removeItem(key));
+      if (originalAttribute === null) document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', originalAttribute);
     }
   });
 
@@ -180,5 +187,76 @@ describe('App - authentication and real route configuration', () => {
     expect(financialKeys.map(key => localStorage.getItem(key))).toEqual(before);
     await navigate('/dashboard');
     expectLogin();
+  });
+
+  it('initializes the persisted theme before a guest opens login', async () => {
+    start();
+    await navigate('/login');
+    expectLogin();
+    expect(TestBed.inject(SettingsService).theme()).toBe('dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+  });
+
+  it('keeps Header and Settings in sync in both directions', async () => {
+    TestBed.inject(AuthService).login('Özge');
+    start();
+    await navigate('/settings');
+    const settings = TestBed.inject(SettingsService);
+    const toggle = query('.header__theme-toggle') as HTMLButtonElement;
+    const light = query('app-settings input[value="light"]') as HTMLInputElement;
+    const dark = query('app-settings input[value="dark"]') as HTMLInputElement;
+    expect(settings.theme()).toBe('dark');
+    expect(dark.checked).toBe(true);
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    toggle.click();
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(settings.theme()).toBe('light');
+    expect(light.checked).toBe(true);
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    dark.click();
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(settings.theme()).toBe('dark');
+    expect(dark.checked).toBe(true);
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS)!)).toEqual({ theme: 'dark' });
+  });
+
+  it('preserves the selected theme across protected route changes', async () => {
+    TestBed.inject(AuthService).login('Özge');
+    start();
+    await navigate('/settings');
+    (query('app-settings input[value="light"]') as HTMLInputElement).click();
+    TestBed.tick();
+    await navigate('/dashboard');
+    expectDashboard();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(query('.header__theme-toggle')?.getAttribute('aria-pressed')).toBe('false');
+    await navigate('/settings');
+    expect((query('app-settings input[value="light"]') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('preserves the theme during logout and a new login', async () => {
+    TestBed.inject(AuthService).login('Özge');
+    start();
+    await navigate('/dashboard');
+    const header = fixture.debugElement.query(By.directive(Header)).componentInstance as Header;
+    await header.onLogout();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expectLogin();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS)!)).toEqual({ theme: 'dark' });
+    const login = fixture.debugElement.query(By.directive(Login)).componentInstance as Login;
+    login.loginForm.controls.name.setValue('Deniz');
+    await login.onSubmit();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expectDashboard();
+    expect(query('.header__welcome strong')?.textContent?.trim()).toBe('Deniz');
+    expect(query('.header__theme-toggle')?.getAttribute('aria-pressed')).toBe('true');
   });
 });

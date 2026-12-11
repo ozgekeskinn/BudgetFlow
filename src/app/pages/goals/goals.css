@@ -4,14 +4,14 @@
 }
 
 .goals-page {
-  --goals-primary: #2563eb;
-  --goals-success: #059669;
-  --goals-danger: #dc2626;
+  --goals-primary: var(--color-primary);
+  --goals-success: var(--color-success-accent);
+  --goals-danger: var(--color-danger-accent);
 
-  --goals-surface: var(--surface-color, #ffffff);
-  --goals-border: var(--border-color, #e2e8f0);
-  --goals-text: var(--text-primary, #0f172a);
-  --goals-muted: var(--text-secondary, #64748b);
+  --goals-surface: var(--color-surface);
+  --goals-border: var(--color-border);
+  --goals-text: var(--color-text);
+  --goals-muted: var(--color-text-muted);
 }
 
 .goals-page .goals-page__header {
@@ -75,8 +75,8 @@
 }
 
 .goal-card {
-  --goal-accent: #2563eb;
-  --goal-accent-background: #eff6ff;
+  --goal-accent: var(--color-primary-accent);
+  --goal-accent-background: var(--color-primary-soft);
 
   display: flex;
   flex-direction: column;
@@ -87,27 +87,26 @@
   border: 1px solid var(--goals-border);
   border-radius: 16px;
   background: var(--goals-surface);
-  box-shadow: 0 4px 16px rgb(15 23 42 / 4%);
+  box-shadow: var(--shadow-card);
 
-  transition:
-    border-color 180ms ease,
+  transition: border-color 180ms ease,
     box-shadow 180ms ease;
 }
 
 .goal-card:hover {
-  border-color: #bfdbfe;
-  box-shadow: 0 8px 24px rgb(15 23 42 / 6%);
+  border-color: var(--color-primary-border);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .goal-card--completed {
-  --goal-accent: #059669;
-  --goal-accent-background: #ecfdf5;
+  --goal-accent: var(--color-success-accent);
+  --goal-accent-background: var(--color-success-mint);
 
-  border-color: #bbf7d0;
+  border-color: var(--color-success-border);
 }
 
 .goal-card--completed:hover {
-  border-color: #86efac;
+  border-color: var(--color-success-border-hover);
 }
 
 .goal-card__header {
@@ -144,8 +143,7 @@
   border-radius: 9px;
   background: transparent;
   cursor: pointer;
-  transition:
-    background-color 180ms ease,
+  transition: background-color 180ms ease,
     color 180ms ease;
 }
 
@@ -154,16 +152,16 @@
 }
 
 .goal-card__action--edit:hover {
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-accent);
 }
 
 .goal-card__action--delete {
-  color: #dc2626;
+  color: var(--color-danger-accent);
 }
 
 .goal-card__action--delete:hover {
-  background: #fef2f2;
+  background: var(--color-danger-soft);
 }
 
 .goal-card__heading {
@@ -310,21 +308,21 @@
 }
 
 .goal-card__add-savings {
-  border: 1px solid #dbeafe;
-  background: #eff6ff;
-  color: #2563eb;
+  border: 1px solid var(--color-primary-tint);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-accent);
   cursor: pointer;
   transition: background-color 180ms ease;
 }
 
 .goal-card__add-savings:hover {
-  background: #dbeafe;
+  background: var(--color-primary-tint);
 }
 
 .goal-card__completed-message {
-  border: 1px solid #bbf7d0;
-  background: #ecfdf5;
-  color: #047857;
+  border: 1px solid var(--color-success-border);
+  background: var(--color-success-mint);
+  color: var(--color-success-strong);
 }
 
 .savings-form {
@@ -334,7 +332,7 @@
   padding: 16px;
   border: 1px solid var(--goals-border);
   border-radius: 11px;
-  background: var(--page-background, #f8fafc);
+  background: var(--color-background);
 }
 
 .savings-form__field {
@@ -358,9 +356,9 @@
   width: 100%;
   min-height: 44px;
   padding: 11px 38px 11px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
-  background: var(--goals-surface);
+  background: var(--color-input);
   color: var(--goals-text);
   font: inherit;
   font-size: 14px;
@@ -369,12 +367,12 @@
 }
 
 .savings-form__field input::placeholder {
-  color: #94a3b8;
+  color: var(--color-placeholder);
 }
 
 .savings-form__field input:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgb(37 99 235 / 12%);
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .savings-form__field input::-webkit-inner-spin-button,
@@ -405,16 +403,16 @@
 }
 
 .savings-form__field input.savings-form__input--invalid {
-  border-color: #dc2626;
+  border-color: var(--color-danger-accent);
 }
 
 .savings-form__field input.savings-form__input--invalid:focus {
-  box-shadow: 0 0 0 3px rgb(220 38 38 / 10%);
+  box-shadow: 0 0 0 3px var(--color-danger-ring);
 }
 
 .savings-form__error {
   margin: 0;
-  color: #dc2626;
+  color: var(--color-danger-accent);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -424,10 +422,10 @@
   align-items: flex-start;
   gap: 8px;
   padding: 12px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--color-danger-border);
   border-radius: 8px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -461,11 +459,11 @@
 
 .goals__button--primary {
   background: var(--goals-primary);
-  color: #ffffff;
+  color: var(--color-on-primary);
 }
 
 .goals__button--primary:hover {
-  background: #1d4ed8;
+  background: var(--color-primary-hover);
 }
 
 .goals__button--secondary {
@@ -475,7 +473,7 @@
 }
 
 .goals__button--secondary:hover {
-  background: var(--page-background, #f1f5f9);
+  background: var(--color-surface-hover);
 }
 
 .savings-form__actions .goals__button {
@@ -486,7 +484,7 @@
 .goals__button:focus-visible,
 .goal-card__action:focus-visible,
 .goal-card__add-savings:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
 
@@ -497,7 +495,7 @@
   align-items: center;
   gap: 16px;
   padding: 56px 24px;
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed var(--color-border-strong);
   border-radius: 16px;
   background: var(--goals-surface);
   text-align: center;
@@ -509,8 +507,8 @@
   width: 80px;
   height: 80px;
   border-radius: 24px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-accent);
 }
 
 .goals__empty h2 {

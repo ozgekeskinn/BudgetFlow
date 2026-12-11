@@ -5,8 +5,8 @@
 .dashboard__toolbar,
 .dashboard__card,
 .dashboard__spending {
-  background: #fff;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 24px;
   min-width: 0;
@@ -28,7 +28,7 @@
 
 .dashboard__section-title {
   margin: 0;
-  color: #0f172a;
+  color: var(--color-text);
   font-size: 18px;
   font-weight: 600;
 }
@@ -37,7 +37,7 @@
 .dashboard__card-description,
 .dashboard__spending-label,
 .dashboard__spending-footer {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -53,7 +53,7 @@
 }
 
 .dashboard__month-label {
-  color: #334155;
+  color: var(--color-text-secondary);
   font-size: 13px;
   font-weight: 500;
 }
@@ -63,16 +63,16 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 10px 14px;
-  background: #fff;
-  border: 1px solid #cbd5e1;
+  background: var(--color-input);
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
-  color: #0f172a;
+  color: var(--color-text);
   font: inherit;
   cursor: pointer;
 }
 
 .dashboard__month-input:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -83,8 +83,8 @@
 }
 
 .dashboard__card {
-  --accent: #2563eb;
-  --tint: #dbeafe;
+  --accent: var(--color-primary-accent);
+  --tint: var(--color-primary-tint);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -92,19 +92,19 @@
 }
 
 .dashboard__card--income {
-  --accent: #15803d;
-  --tint: #dcfce7;
+  --accent: var(--color-success);
+  --tint: var(--color-success-tint);
 }
 
 .dashboard__card--expense,
 .dashboard__card--negative {
-  --accent: #b91c1c;
-  --tint: #fee2e2;
+  --accent: var(--color-danger);
+  --tint: var(--color-danger-tint);
 }
 
 .dashboard__card--percentage {
-  --accent: #6d28d9;
-  --tint: #ede9fe;
+  --accent: var(--color-purple);
+  --tint: var(--color-purple-tint);
 }
 
 .dashboard__card-icon {
@@ -122,7 +122,7 @@
 
 .dashboard__card-title {
   margin: 4px 0 0;
-  color: #475569;
+  color: var(--color-text-subtle);
   font-size: 14px;
   font-weight: 500;
 }
@@ -150,7 +150,7 @@
 }
 
 .dashboard__spending-percentage {
-  color: #6d28d9;
+  color: var(--color-purple);
   font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -164,13 +164,13 @@
   appearance: none;
   border: 0;
   border-radius: 999px;
-  background: #ede9fe;
-  color: #7c3aed;
-  accent-color: #7c3aed;
+  background: var(--color-purple-tint);
+  color: var(--color-purple-accent);
+  accent-color: var(--color-purple-accent);
 }
 
 .dashboard__progress::-webkit-progress-bar {
-  background: #ede9fe;
+  background: var(--color-purple-tint);
   border-radius: 999px;
 }
 
@@ -185,8 +185,8 @@
 }
 
 .dashboard__progress--over {
-  color: #b91c1c;
-  accent-color: #b91c1c;
+  color: var(--color-danger);
+  accent-color: var(--color-danger);
 }
 
 .dashboard__spending-footer {
@@ -197,8 +197,8 @@
   margin: 0;
   padding: 12px 14px;
   border-radius: 8px;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
   font-size: 13px;
   line-height: 1.5;
 }

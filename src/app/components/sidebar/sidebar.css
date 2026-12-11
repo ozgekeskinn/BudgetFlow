@@ -6,8 +6,8 @@
 }
 
 .sidebar {
-  --sidebar-bg: #0f172a;
-  --sidebar-border: #26354b;
+  --sidebar-bg: var(--color-shell);
+  --sidebar-border: var(--color-shell-border);
   --sidebar-text: #cbd5e1;
   --sidebar-muted: #94a3b8;
   --sidebar-accent: #2563eb;
@@ -122,7 +122,7 @@
 }
 
 .sidebar__link:hover {
-  background: #1e293b;
+  background: var(--color-shell-surface);
   border-color: #334155;
   color: #ffffff;
 }
@@ -201,7 +201,7 @@
     min-height: 0;
     flex-shrink: 0;
     overflow: hidden;
-    background: #0f172a;
+    background: var(--color-shell);
   }
 
   .sidebar {
@@ -422,7 +422,7 @@
   }
 
   .sidebar__drawer-close:hover {
-    background: #1e293b;
+    background: var(--color-shell-surface);
     color: #ffffff;
   }
 

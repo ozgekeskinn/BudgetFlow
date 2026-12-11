@@ -1,8 +1,9 @@
 /* BudgetFlow — reusable native dialog */
 .modal {
-  --modal-accent: #2563eb;
-  --modal-hover: #1d4ed8;
-  --modal-tint: #dbeafe;
+  --modal-accent: var(--color-primary-accent);
+  --modal-button: var(--color-primary);
+  --modal-hover: var(--color-primary-hover);
+  --modal-tint: var(--color-primary-tint);
   position: fixed;
   inset: 0;
   margin: auto;
@@ -11,31 +12,34 @@
   max-height: calc(100% - 32px);
   box-sizing: border-box;
   padding: 0;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 16px;
-  background: #fff;
-  color: #0f172a;
-  box-shadow: 0 20px 60px rgb(15 23 42 / 24%);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-overlay);
   overflow: auto;
   overscroll-behavior: contain;
 }
 
 .modal[data-type='error'] {
-  --modal-accent: #b91c1c;
-  --modal-hover: #991b1b;
-  --modal-tint: #fee2e2;
+  --modal-accent: var(--color-danger);
+  --modal-button: var(--color-action-danger);
+  --modal-hover: var(--color-action-danger-hover);
+  --modal-tint: var(--color-danger-tint);
 }
 
 .modal[data-type='warning'] {
-  --modal-accent: #b45309;
-  --modal-hover: #92400e;
-  --modal-tint: #fef3c7;
+  --modal-accent: var(--color-warning-accent);
+  --modal-button: var(--color-action-warning);
+  --modal-hover: var(--color-action-warning-hover);
+  --modal-tint: var(--color-warning-tint);
 }
 
 .modal[data-type='success'] {
-  --modal-accent: #15803d;
-  --modal-hover: #166534;
-  --modal-tint: #dcfce7;
+  --modal-accent: var(--color-success);
+  --modal-button: var(--color-action-success);
+  --modal-hover: var(--color-action-success-hover);
+  --modal-tint: var(--color-success-tint);
 }
 
 .modal::backdrop {
@@ -84,7 +88,7 @@
 
 .modal__message {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 14px;
   line-height: 1.7;
   white-space: pre-line;
@@ -120,8 +124,8 @@
 }
 
 .modal__confirm-button {
-  background: var(--modal-accent);
-  color: #fff;
+  background: var(--modal-button);
+  color: var(--color-on-primary);
 }
 
 .modal__confirm-button:hover {
@@ -129,14 +133,14 @@
 }
 
 .modal__cancel-button {
-  background: #fff;
-  border-color: #cbd5e1;
-  color: #334155;
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-secondary);
 }
 
 .modal__cancel-button:hover {
-  background: #f1f5f9;
-  border-color: #94a3b8;
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-hover);
 }
 
 .modal__confirm-button:focus-visible,

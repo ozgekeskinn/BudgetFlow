@@ -20,33 +20,33 @@
   height: 58px;
   flex-shrink: 0;
   border-radius: 16px;
-  background: #dbeafe;
-  color: #2563eb;
+  background: var(--color-primary-tint);
+  color: var(--color-primary-accent);
 }
 
 .goal-form {
   overflow: hidden;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 16px;
-  box-shadow: 0 4px 16px rgb(15 23 42 / 4%);
+  box-shadow: var(--shadow-card);
 }
 
 .goal-form__header {
   padding: 24px 28px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .goal-form__title {
   margin: 0 0 8px;
-  color: #0f172a;
+  color: var(--color-text);
   font-size: 19px;
   font-weight: 700;
 }
 
 .goal-form__description {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -65,13 +65,13 @@
 }
 
 .goal-form__field label {
-  color: #334155;
+  color: var(--color-text-secondary);
   font-size: 14px;
   font-weight: 600;
 }
 
 .goal-form__required {
-  color: #dc2626;
+  color: var(--color-danger-accent);
 }
 
 .goal-form__field input {
@@ -79,25 +79,24 @@
   width: 100%;
   min-height: 46px;
   padding: 12px 14px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-strong);
   border-radius: 9px;
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--color-input);
+  color: var(--color-text);
   font: inherit;
   font-size: 14px;
   outline: none;
-  transition:
-    border-color 180ms ease,
+  transition: border-color 180ms ease,
     box-shadow 180ms ease;
 }
 
 .goal-form__field input::placeholder {
-  color: #94a3b8;
+  color: var(--color-placeholder);
 }
 
 .goal-form__field input:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgb(37 99 235 / 12%);
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .goal-form__amount-wrapper {
@@ -113,7 +112,7 @@
   top: 50%;
   right: 16px;
   transform: translateY(-50%);
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 16px;
   font-weight: 600;
   pointer-events: none;
@@ -134,10 +133,10 @@
   align-items: flex-start;
   gap: 12px;
   padding: 16px;
-  border: 1px solid #dbeafe;
+  border: 1px solid var(--color-primary-tint);
   border-radius: 10px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-accent);
 }
 
 .goal-form__info svg {
@@ -146,29 +145,29 @@
 
 .goal-form__info h3 {
   margin: 0 0 6px;
-  color: #1e40af;
+  color: var(--color-primary-text);
   font-size: 14px;
   font-weight: 600;
 }
 
 .goal-form__info p {
   margin: 0;
-  color: #475569;
+  color: var(--color-text-subtle);
   font-size: 13px;
   line-height: 1.7;
 }
 
 .goal-form__field input.goal-form__input--invalid {
-  border-color: #dc2626;
+  border-color: var(--color-danger-accent);
 }
 
 .goal-form__field input.goal-form__input--invalid:focus {
-  box-shadow: 0 0 0 3px rgb(220 38 38 / 10%);
+  box-shadow: 0 0 0 3px var(--color-danger-ring);
 }
 
 .goal-form__error {
   margin: 0;
-  color: #dc2626;
+  color: var(--color-danger-accent);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -178,10 +177,10 @@
   align-items: flex-start;
   gap: 10px;
   padding: 14px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--color-danger-border);
   border-radius: 9px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
   font-size: 14px;
 }
 
@@ -195,8 +194,8 @@
   justify-content: flex-end;
   gap: 12px;
   padding: 20px 28px;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background);
 }
 
 .goal-form__button {
@@ -212,32 +211,31 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 180ms ease,
+  transition: background-color 180ms ease,
     border-color 180ms ease;
 }
 
 .goal-form__button--primary {
-  background: #2563eb;
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .goal-form__button--primary:hover {
-  background: #1d4ed8;
+  background: var(--color-primary-hover);
 }
 
 .goal-form__button--secondary {
-  border-color: #cbd5e1;
-  background: #ffffff;
-  color: #475569;
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-subtle);
 }
 
 .goal-form__button--secondary:hover {
-  background: #f1f5f9;
+  background: var(--color-surface-hover);
 }
 
 .goal-form__button:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
 
@@ -247,22 +245,22 @@
   align-items: center;
   gap: 16px;
   padding: 40px 24px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 16px;
-  background: #ffffff;
-  color: #dc2626;
+  background: var(--color-surface);
+  color: var(--color-danger-accent);
   text-align: center;
 }
 
 .goal-form__load-error h2 {
   margin: 0;
-  color: #0f172a;
+  color: var(--color-text);
   font-size: 20px;
 }
 
 .goal-form__load-error p {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 

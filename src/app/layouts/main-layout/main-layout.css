@@ -32,13 +32,13 @@
   min-height: 0;
 
   padding: 32px;
-  background-color: #f8fafc;
+  background-color: var(--color-background);
 
   overflow-y: auto;
   overscroll-behavior-y: contain;
 
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: var(--color-scrollbar) transparent;
 }
 
 @media (max-width: 768px) {

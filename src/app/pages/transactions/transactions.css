@@ -14,14 +14,14 @@
   gap: 16px;
   margin-bottom: 24px;
   padding: 20px;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
 }
 
 .transactions__filters-title {
   margin: 0;
-  color: #0f172a;
+  color: var(--color-text);
   font-size: 16px;
   font-weight: 600;
 }
@@ -39,7 +39,7 @@
 }
 
 .transactions__filter-label {
-  color: #475569;
+  color: var(--color-text-subtle);
   font-size: 13px;
   font-weight: 500;
 }
@@ -48,15 +48,14 @@
   width: 100%;
   min-height: 42px;
   padding: 10px 12px;
-  background-color: #ffffff;
-  border: 1px solid #cbd5e1;
+  background-color: var(--color-input);
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
-  color: #0f172a;
+  color: var(--color-text);
   font-family: inherit;
   font-size: 14px;
   cursor: pointer;
-  transition:
-    border-color 0.2s ease,
+  transition: border-color 0.2s ease,
     box-shadow 0.2s ease;
 
   box-sizing: border-box;
@@ -64,18 +63,18 @@
 }
 
 .transactions__filter-select:hover {
-  border-color: #94a3b8;
+  border-color: var(--color-border-hover);
 }
 
 .transactions__filter-select:focus {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
-  border-color: #2563eb;
+  border-color: var(--color-focus);
 }
 
 .transactions__result-count {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 13px;
 }
 
@@ -89,24 +88,23 @@
 
 .transactions__reset-button {
   padding: 8px 12px;
-  background-color: #ffffff;
-  border: 1px solid #cbd5e1;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
-  color: #475569;
+  color: var(--color-text-subtle);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
+  transition: background-color 0.2s ease,
     border-color 0.2s ease,
     color 0.2s ease;
 }
 
 .transactions__reset-button:hover {
-  background-color: #f1f5f9;
-  border-color: #94a3b8;
-  color: #2563eb;
+  background-color: var(--color-surface-hover);
+  border-color: var(--color-border-hover);
+  color: var(--color-primary-accent);
 }
 
 .transactions__empty {
@@ -115,8 +113,8 @@
   align-items: center;
   gap: 16px;
   padding: 48px 24px;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   text-align: center;
 }
@@ -127,14 +125,14 @@
   justify-content: center;
   width: 64px;
   height: 64px;
-  background-color: #f1f5f9;
+  background-color: var(--color-surface-muted);
   border-radius: 50%;
   font-size: 28px;
 }
 
 .transactions__empty-title {
   margin: 0;
-  color: #0f172a;
+  color: var(--color-text);
   font-size: 18px;
   font-weight: 600;
 }
@@ -142,17 +140,17 @@
 .transactions__empty-description {
   max-width: 420px;
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 14px;
   line-height: 1.6;
 }
 
 .transactions__empty-button {
   padding: 10px 18px;
-  background-color: #2563eb;
+  background-color: var(--color-primary);
   border: none;
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--color-on-primary);
   font-family: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -161,12 +159,12 @@
 }
 
 .transactions__empty-button:hover {
-  background-color: #1d4ed8;
+  background-color: var(--color-primary-hover);
 }
 
 .transactions__reset-button:focus-visible,
 .transactions__empty-button:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
 

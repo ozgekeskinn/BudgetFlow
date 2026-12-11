@@ -6,28 +6,28 @@
   width: 100%;
   max-width: 720px;
   box-sizing: border-box;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
 .form-card__header {
   padding: 24px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .form-card__header h2 {
   margin: 0 0 8px;
-  color: #0f172a;
+  color: var(--color-text);
   font-size: 20px;
   font-weight: 600;
 }
 
 .form-card__header p {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 
@@ -45,13 +45,13 @@
 }
 
 .form-group label {
-  color: #334155;
+  color: var(--color-text-secondary);
   font-size: 14px;
   font-weight: 600;
 }
 
 .required {
-  color: #dc2626;
+  color: var(--color-danger-accent);
 }
 
 .form-control {
@@ -60,29 +60,28 @@
   min-height: 46px;
   box-sizing: border-box;
   padding: 12px 14px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--color-input);
+  color: var(--color-text);
   font-family: inherit;
   font-size: 14px;
   outline: none;
-  transition:
-    border-color 0.2s ease,
+  transition: border-color 0.2s ease,
     box-shadow 0.2s ease;
 }
 
 .form-control::placeholder {
-  color: #94a3b8;
+  color: var(--color-placeholder);
 }
 
 .form-control:hover {
-  border-color: #94a3b8;
+  border-color: var(--color-border-hover);
 }
 
 .form-control:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 select.form-control {
@@ -90,7 +89,7 @@ select.form-control {
 }
 
 input[type='month'] {
-  color-scheme: light;
+  color-scheme: inherit;
 }
 
 .input-wrapper {
@@ -106,7 +105,7 @@ input[type='month'] {
   top: 50%;
   right: 16px;
   transform: translateY(-50%);
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 16px;
   font-weight: 600;
   pointer-events: none;
@@ -125,26 +124,26 @@ input[type='number']::-webkit-outer-spin-button {
 
 .form-control--invalid,
 .form-control--invalid:hover {
-  border-color: #dc2626;
+  border-color: var(--color-danger-accent);
 }
 
 .form-control--invalid:focus {
-  border-color: #dc2626;
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+  border-color: var(--color-danger-accent);
+  box-shadow: 0 0 0 3px var(--color-danger-ring);
 }
 
 .field-error {
-  color: #dc2626;
+  color: var(--color-danger-accent);
   font-size: 12px;
   line-height: 1.5;
 }
 
 .submit-error {
   padding: 14px 16px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger-border);
   border-radius: 8px;
-  color: #b91c1c;
+  color: var(--color-danger);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -154,8 +153,8 @@ input[type='number']::-webkit-outer-spin-button {
   align-items: flex-start;
   gap: 12px;
   padding: 16px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-primary-border);
   border-radius: 8px;
 }
 
@@ -166,16 +165,16 @@ input[type='number']::-webkit-outer-spin-button {
   justify-content: center;
   width: 22px;
   height: 22px;
-  border: 2px solid #2563eb;
+  border: 2px solid var(--color-primary-accent);
   border-radius: 50%;
-  color: #2563eb;
+  color: var(--color-primary-accent);
   font-weight: 700;
   box-sizing: border-box;
 }
 
 .form-info p {
   margin: 0;
-  color: #1e40af;
+  color: var(--color-primary-text);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -185,8 +184,8 @@ input[type='number']::-webkit-outer-spin-button {
   justify-content: flex-end;
   gap: 12px;
   padding: 20px 24px;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background);
 }
 
 .btn {
@@ -198,34 +197,33 @@ input[type='number']::-webkit-outer-spin-button {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
+  transition: background-color 0.2s ease,
     border-color 0.2s ease;
 }
 
 .btn--primary {
-  background: #2563eb;
-  border-color: #2563eb;
-  color: #ffffff;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .btn--primary:hover {
-  background: #1d4ed8;
-  border-color: #1d4ed8;
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
 }
 
 .btn--secondary {
-  background: #ffffff;
-  color: #475569;
-  border-color: #cbd5e1;
+  background: var(--color-surface);
+  color: var(--color-text-subtle);
+  border-color: var(--color-border-strong);
 }
 
 .btn--secondary:hover {
-  background: #f1f5f9;
+  background: var(--color-surface-hover);
 }
 
 .btn:focus-visible {
-  outline: 3px solid rgba(37, 99, 235, 0.4);
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 
@@ -238,8 +236,8 @@ input[type='number']::-webkit-outer-spin-button {
   max-width: 720px;
   box-sizing: border-box;
   padding: 48px 24px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
   text-align: center;
 }
@@ -250,8 +248,8 @@ input[type='number']::-webkit-outer-spin-button {
   justify-content: center;
   width: 56px;
   height: 56px;
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-accent);
   border-radius: 50%;
   font-size: 28px;
   font-weight: 700;
@@ -259,13 +257,13 @@ input[type='number']::-webkit-outer-spin-button {
 
 .error-state h2 {
   margin: 0;
-  color: #0f172a;
+  color: var(--color-text);
   font-size: 20px;
 }
 
 .error-state p {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 14px;
   line-height: 1.6;
 }

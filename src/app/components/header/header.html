@@ -1,19 +1,11 @@
 <header class="header">
   <div class="header__brand">
-    <button
-      #menuToggle
-      type="button"
-      class="header__menu-toggle"
-      aria-controls="sidebar-content"
-      [attr.aria-expanded]="isMenuOpen()"
-      [attr.aria-label]="isMenuOpen() ? 'Menüyü kapat' : 'Menüyü aç'"
-      (click)="onToggleMenu()"
-    >
+    <button #menuToggle type="button" class="header__menu-toggle"
+      aria-controls="sidebar-content" [attr.aria-expanded]="isMenuOpen()"
+      [attr.aria-label]="isMenuOpen() ? 'Menüyü kapat' : 'Menüyü aç'" (click)="onToggleMenu()">
       <svg lucideMenu [size]="24" [strokeWidth]="1.8" aria-hidden="true"></svg>
     </button>
-
     <div class="header__logo" aria-hidden="true">BF</div>
-
     <div class="header__brand-info">
       <h1 class="header__title">{{ appName }}</h1>
       <p class="header__description">{{ appDescription }}</p>
@@ -21,26 +13,22 @@
   </div>
 
   <div class="header__actions">
+    <button type="button" class="header__theme-toggle" aria-label="Koyu tema"
+      [attr.aria-pressed]="isDarkMode()" [title]="isDarkMode() ? 'Açık temaya geç' : 'Koyu temaya geç'"
+      (click)="onToggleTheme()">
+      @if (isDarkMode()) {
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
+      } @else {
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg>
+      }
+    </button>
     <div class="header__user">
-      <div class="header__avatar" aria-hidden="true" [title]="userName()">
-        {{ userInitial() }}
-      </div>
-
-      <p class="header__welcome" [title]="userName()">
-        Hoş geldin, <strong>{{ userName() }}</strong>!
-      </p>
+      <div class="header__avatar" aria-hidden="true" [title]="userName()">{{ userInitial() }}</div>
+      <p class="header__welcome" [title]="userName()">Hoş geldin, <strong>{{ userName() }}</strong>!</p>
     </div>
-
-    <button
-      type="button"
-      class="header__logout"
-      aria-label="Çıkış yap"
-      title="Çıkış Yap"
-      (click)="onLogout()"
-    >
+    <button type="button" class="header__logout" aria-label="Çıkış yap" title="Çıkış Yap" (click)="onLogout()">
       <svg lucideLogOut [size]="19" [strokeWidth]="1.8" aria-hidden="true"></svg>
-
-      <span class="header__logout-text"> Çıkış Yap </span>
+      <span class="header__logout-text">Çıkış Yap</span>
     </button>
   </div>
 </header>

@@ -5,6 +5,8 @@ import { AuthService } from '../../services/auth-service';
 import { Router } from '@angular/router';
 import { ToastService } from '../../services/toast-service';
 
+import { SettingsService } from '../../services/settings-service';
+
 @Component({
   imports: [LucideMenu, LucideLogOut],
   selector: 'app-header',
@@ -15,6 +17,9 @@ export class Header {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
+  private readonly settingsService = inject(SettingsService);
+
+  readonly isDarkMode = this.settingsService.isDarkMode;
 
   readonly userName = computed<string>(() => this.authService.currentUser()?.name ?? 'Misafir');
   readonly userInitial = computed<string>(() => this.userName().charAt(0).toUpperCase());
@@ -54,5 +59,9 @@ export class Header {
         'Çıkış işlemi tamamlanamadı. Lütfen tekrar deneyin.',
       );
     }
+  }
+
+  onToggleTheme(): void {
+    this.settingsService.toggleTheme();
   }
 }

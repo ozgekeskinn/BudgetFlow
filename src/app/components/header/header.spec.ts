@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Header } from './header';
+import { SettingsService } from '../../services/settings-service';
 import { AuthService } from '../../services/auth-service';
 import { StorageService } from '../../services/storage-service';
 import { ToastService } from '../../services/toast-service';
@@ -13,9 +14,13 @@ describe('Header - reactive user, mobile menu and logout', () => {
   let auth: AuthService;
   let router: Router;
   let toast: ToastService;
+  let settings: SettingsService;
+  let originalAttribute: string | null;
 
   beforeEach(async () => {
+    originalAttribute = document.documentElement.getAttribute('data-theme');
     localStorage.removeItem(STORAGE_KEYS.AUTH);
+    localStorage.removeItem(STORAGE_KEYS.SETTINGS);
     await TestBed.configureTestingModule({
       imports: [Header],
       providers: [provideRouter([])],
@@ -23,6 +28,7 @@ describe('Header - reactive user, mobile menu and logout', () => {
     auth = TestBed.inject(AuthService);
     router = TestBed.inject(Router);
     toast = TestBed.inject(ToastService);
+    settings = TestBed.inject(SettingsService);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
     vi.spyOn(toast, 'show').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -32,8 +38,12 @@ describe('Header - reactive user, mobile menu and logout', () => {
   });
 
   afterEach(() => {
+    TestBed.resetTestingModule();
     vi.restoreAllMocks();
     localStorage.removeItem(STORAGE_KEYS.AUTH);
+    localStorage.removeItem(STORAGE_KEYS.SETTINGS);
+    if (originalAttribute === null) document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', originalAttribute);
   });
 
   function element<T extends HTMLElement>(selector: string): T {
@@ -149,5 +159,70 @@ describe('Header - reactive user, mobile menu and logout', () => {
     const focus = vi.spyOn(menu, 'focus');
     component.focusMenuToggle();
     expect(focus).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the same computed theme signal as SettingsService', () => {
+    expect(component.isDarkMode).toBe(settings.isDarkMode);
+    expect(component.isDarkMode()).toBe(false);
+  });
+
+  it('renders an accessible theme toggle in light mode', () => {
+    const button = element<HTMLButtonElement>('.header__theme-toggle');
+    expect(button.type).toBe('button');
+    expect(button.getAttribute('aria-label')).toBe('Koyu tema');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(button.title).toBe('Koyu temaya geç');
+    expect(button.querySelector('svg circle')).toBeNull();
+  });
+
+  it('delegates theme toggling to SettingsService', () => {
+    const toggle = vi.spyOn(settings, 'toggleTheme');
+    component.onToggleTheme();
+    expect(toggle).toHaveBeenCalledTimes(1);
+    expect(settings.theme()).toBe('dark');
+  });
+
+  it('switches to dark when the theme button is clicked', () => {
+    const button = element<HTMLButtonElement>('.header__theme-toggle');
+    button.click();
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(component.isDarkMode()).toBe(true);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(button.title).toBe('Açık temaya geç');
+    expect(button.querySelector('svg circle')).not.toBeNull();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS)!)).toEqual({ theme: 'dark' });
+  });
+
+  it('switches back to light on the second button click', () => {
+    const button = element<HTMLButtonElement>('.header__theme-toggle');
+    button.click();
+    TestBed.tick();
+    fixture.detectChanges();
+    button.click();
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(component.isDarkMode()).toBe(false);
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(button.title).toBe('Koyu temaya geç');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+  });
+
+  it('reacts to an external theme change', () => {
+    settings.setTheme('dark');
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(element('.header__theme-toggle').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('preserves the stored theme on logout', async () => {
+    auth.login('Özge');
+    settings.setTheme('dark');
+    TestBed.tick();
+    await component.onLogout();
+    expect(localStorage.getItem(STORAGE_KEYS.AUTH)).toBeNull();
+    expect(settings.theme()).toBe('dark');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS)!)).toEqual({ theme: 'dark' });
   });
 });
