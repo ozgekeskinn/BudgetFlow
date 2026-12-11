@@ -27,3 +27,19 @@ export function getDateValidationError(value: unknown): 'invalid-format' | 'inva
 
   return null;
 }
+
+export function getLastThreeMonths(referenceMonth: string = getCurrentMonth()): string[] {
+  const [year, month] = referenceMonth.split('-').map(Number);
+
+  const months: string[] = [];
+
+  for (let offset = 2; offset >= 0; offset--) {
+    const date = new Date(year, month - 1 - offset, 1);
+
+    const formattedMonth = String(date.getMonth() + 1).padStart(2, '0');
+
+    months.push(`${date.getFullYear()}-${formattedMonth}`);
+  }
+
+  return months;
+}

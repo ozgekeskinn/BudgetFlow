@@ -10,10 +10,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import {
-  positiveAmountValidator,
-  whitespaceValidator,
-} from '../../validators/transaction.validators';
+import { whitespaceValidator, positiveAmountValidator } from '../../validators/common.validators';
 import { parsePositiveIntegerId } from '../../utils/id.utils';
 import { Goal, GoalInput } from '../../models/goal.model';
 
@@ -25,6 +22,8 @@ import {
   LucideCircleAlert,
   LucideArrowLeft,
 } from '@lucide/angular';
+
+import { shouldShowError } from '../../utils/form.utils';
 
 @Component({
   imports: [
@@ -104,9 +103,7 @@ export class GoalForm {
     });
   }
 
-  shouldShowError(control: AbstractControl): boolean {
-    return control.invalid && (control.touched || control.dirty);
-  }
+  readonly shouldShowError = shouldShowError;
 
   private buildGoalInput(): GoalInput {
     const formValue = this.goalForm.getRawValue();

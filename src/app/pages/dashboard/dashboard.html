@@ -24,42 +24,45 @@
   </section>
 
   <section class="dashboard__summary" aria-label="Aylık finansal özet kartları">
-    <article class="dashboard__card dashboard__card--income">
-      <span class="dashboard__card-icon" aria-hidden="true">↗</span>
-      <h3 class="dashboard__card-title">Toplam Gelir</h3>
-      <p class="dashboard__card-value">{{ totalIncome() | tryFormat }}</p>
-      <p class="dashboard__card-description">Aylık toplam kazanç</p>
-    </article>
+    <app-summary-card
+      class="dashboard__card--income"
+      title="Toplam Gelir"
+      [value]="totalIncome() | tryFormat"
+      [icon]="incomeIcon"
+      color="green"
+      description="Aylık toplam kazanç"
+    />
 
-    <article class="dashboard__card dashboard__card--expense">
-      <span class="dashboard__card-icon" aria-hidden="true">↙</span>
-      <h3 class="dashboard__card-title">Toplam Gider</h3>
-      <p class="dashboard__card-value">{{ totalExpense() | tryFormat }}</p>
-      <p class="dashboard__card-description">Aylık toplam harcama</p>
-    </article>
+    <app-summary-card
+      class="dashboard__card--expense"
+      title="Toplam Gider"
+      [value]="totalExpense() | tryFormat"
+      [icon]="expenseIcon"
+      color="red"
+      description="Aylık toplam harcama"
+    />
 
-    <article
-      class="dashboard__card dashboard__card--balance"
-      [class.dashboard__card--negative]="balance() < 0"
-    >
-      <span class="dashboard__card-icon" aria-hidden="true">₺</span>
-      <h3 class="dashboard__card-title">Kalan Bakiye</h3>
-      <p class="dashboard__card-value">{{ balance() | tryFormat }}</p>
-      <p class="dashboard__card-description">Gelir ve gider farkı</p>
-    </article>
+    <app-summary-card
+      class="dashboard__card--balance"
+      title="Kalan Bakiye"
+      [value]="balance() | tryFormat"
+      [icon]="balanceIcon"
+      [color]="balance() < 0 ? 'red' : 'blue'"
+      description="Gelir ve gider farkı"
+    />
 
-    <article class="dashboard__card dashboard__card--percentage">
-      <span class="dashboard__card-icon" aria-hidden="true">%</span>
-      <h3 class="dashboard__card-title">Harcama Oranı</h3>
-      <p class="dashboard__card-value">
-        @if (totalIncome() === 0 && totalExpense() > 0) {
-          —
-        } @else {
-          %{{ expensePercentage() | number: '1.2-2' : 'tr' }}
-        }
-      </p>
-      <p class="dashboard__card-description">Gelirin harcanan kısmı</p>
-    </article>
+    <app-summary-card
+      class="dashboard__card--percentage"
+      title="Harcama Oranı"
+      [value]="
+        totalIncome() === 0 && totalExpense() > 0
+          ? '—'
+          : '%' + (expensePercentage() | number: '1.2-2' : 'tr')
+      "
+      [icon]="percentageIcon"
+      color="purple"
+      description="Gelirin harcanan kısmı"
+    />
   </section>
 
   <section class="dashboard__spending" aria-labelledby="dashboard-spending-title">
@@ -98,5 +101,53 @@
       <span>Harcanan: {{ totalExpense() | tryFormat }}</span>
       <span>Kalan: {{ balance() | tryFormat }}</span>
     </div>
+  </section>
+
+  <section class="dashboard__analysis">
+    <h3 class="dashboard__section-title">Son 3 Aylık Finansal Analiz</h3>
+
+    <p class="dashboard__analysis-description">
+      Seçili ay ve önceki iki aya ait gelir ve gider karşılaştırması.
+    </p>
+
+    @for (summary of lastThreeMonthsSummary(); track summary.month) {
+      <article class="analysis-month">
+        <h4 class="analysis-month__title">
+          {{ summary.month + '-01' | date: 'MMMM yyyy' : undefined : 'tr' }}
+        </h4>
+
+        <div class="analysis-row">
+          <span>Gelir</span>
+
+          <div class="analysis-track">
+            <div
+              class="analysis-bar analysis-bar--income"
+              [style.width.%]="(summary.income / maximumAnalysisAmount()) * 100"
+            ></div>
+          </div>
+
+          <strong>
+            {{ summary.income | tryFormat }}
+          </strong>
+        </div>
+
+        <div class="analysis-row">
+          <span>Gider</span>
+
+          <div class="analysis-track">
+            <div
+              class="analysis-bar analysis-bar--expense"
+              [style.width.%]="(summary.expense / maximumAnalysisAmount()) * 100"
+            ></div>
+          </div>
+
+          <strong>
+            {{ summary.expense | tryFormat }}
+          </strong>
+        </div>
+
+        <div class="analysis-month__balance">Bakiye: {{ summary.balance | tryFormat }}</div>
+      </article>
+    }
   </section>
 </section>

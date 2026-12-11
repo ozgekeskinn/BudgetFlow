@@ -20,7 +20,7 @@
       <span aria-hidden="true">·</span>
 
       <time class="transaction-card__date" [attr.datetime]="transaction().date">
-        {{ transaction().date }}
+        {{ transaction().date | date: 'dd MMMM yyyy' : undefined : 'tr' }}
       </time>
     </div>
   </div>

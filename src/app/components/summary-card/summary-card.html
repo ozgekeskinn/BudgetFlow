@@ -5,6 +5,11 @@
 
   <div class="summary-card__content">
     <p class="summary-card__title">{{ title() }}</p>
+
     <p class="summary-card__value">{{ value() }}</p>
+
+    @if (description()) {
+      <p class="summary-card__description">{{ description() }}</p>
+    }
   </div>
 </article>

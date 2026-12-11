@@ -8,7 +8,7 @@ import {
 } from '@angular/forms';
 import { EXPENSE_CATEGORIES, ExpenseCategory } from '../../models/transaction.model';
 import { getCurrentMonth } from '../../utils/date.utils';
-import { positiveAmountValidator } from '../../validators/transaction.validators';
+import { positiveAmountValidator } from '../../validators/common.validators';
 import { BudgetService } from '../../services/budget-service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastService } from '../../services/toast-service';
@@ -17,6 +17,9 @@ import { Budget, BudgetInput } from '../../models/budget.model';
 import { isExpenseCategory } from '../../utils/transaction.utils';
 
 import { CategoryPipe } from '../../pipes/category-pipe';
+import { MONTH_PATTERN } from '../../constants/validation';
+
+import { shouldShowError } from '../../utils/form.utils';
 
 export type BudgetLoadError = 'invalid-id' | 'not-found';
 
@@ -39,7 +42,7 @@ export class BudgetForm {
     }),
     month: new FormControl<string>(getCurrentMonth(), {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/^\d{4}-(0[1-9]|1[0-2])$/)],
+      validators: [Validators.required, Validators.pattern(MONTH_PATTERN)],
     }),
     limit: new FormControl<number | null>(null, {
       validators: [Validators.required, positiveAmountValidator],
@@ -91,9 +94,7 @@ export class BudgetForm {
       this.populateForm(this.existingBudget);
   }
 
-  shouldShowError(control: AbstractControl): boolean {
-    return control.invalid && (control.touched || control.dirty);
-  }
+  readonly shouldShowError = shouldShowError;
 
   private buildBudgetInput(): BudgetInput {
     const formData = this.budgetForm.getRawValue();

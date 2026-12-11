@@ -24,7 +24,8 @@
 
   box-shadow: var(--shadow-card);
 
-  transition: transform 200ms ease,
+  transition:
+    transform 200ms ease,
     box-shadow 200ms ease,
     border-color 200ms ease;
 }
@@ -98,6 +99,13 @@
 .summary-card[data-color='orange'] {
   --card-accent: var(--color-warning-orange);
   --card-icon-background: var(--color-warning-soft);
+}
+
+.summary-card__description {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 @media (max-width: 768px) {

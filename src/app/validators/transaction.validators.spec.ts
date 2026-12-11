@@ -2,9 +2,9 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
 import { DATE_PATTERN } from '../constants/validation';
 import { INCOME_CATEGORIES, EXPENSE_CATEGORIES } from '../models/transaction.model';
+import { whitespaceValidator, positiveAmountValidator } from './common.validators';
+
 import {
-  whitespaceValidator,
-  positiveAmountValidator,
   transactionTypeValidator,
   validDateValidator,
   categoryCompatibilityValidator,
@@ -28,7 +28,8 @@ describe('Transaction custom validators', () => {
     });
 
     it.each(['', 'Market', ' Market alışverişi ', null, undefined, 123])(
-      'whitespace hatası üretmez: %j', (value) => {
+      'whitespace hatası üretmez: %j',
+      (value) => {
         expect(whitespaceValidator(makeControl(value))).toBeNull();
       },
     );
@@ -45,21 +46,28 @@ describe('Transaction custom validators', () => {
 
   describe('positiveAmountValidator', () => {
     it.each([0, -1, -500, NaN, Infinity, -Infinity, '750', '0', true, {}])(
-      'geçersiz tutarı reddeder: %s', (value) => {
+      'geçersiz tutarı reddeder: %s',
+      (value) => {
         expect(positiveAmountValidator(makeControl(value))).toEqual({ positiveAmount: true });
       },
     );
 
-    it.each([1, 750, 0.5, 0.001, Number.MAX_VALUE])('pozitif sonlu tutarı kabul eder: %s', (value) => {
-      expect(positiveAmountValidator(makeControl(value))).toBeNull();
-    });
+    it.each([1, 750, 0.5, 0.001, Number.MAX_VALUE])(
+      'pozitif sonlu tutarı kabul eder: %s',
+      (value) => {
+        expect(positiveAmountValidator(makeControl(value))).toBeNull();
+      },
+    );
 
     it.each([null, undefined, ''])('boş değeri required validatorına bırakır: %j', (value) => {
       expect(positiveAmountValidator(makeControl(value))).toBeNull();
     });
 
     it('required ve positiveAmount hatalarını ayırır', () => {
-      const control = new FormControl<number | null>(null, [Validators.required, positiveAmountValidator]);
+      const control = new FormControl<number | null>(null, [
+        Validators.required,
+        positiveAmountValidator,
+      ]);
       expect(control.errors).toEqual({ required: true });
       control.setValue(0);
       expect(control.errors).toEqual({ positiveAmount: true });
@@ -73,9 +81,12 @@ describe('Transaction custom validators', () => {
       expect(transactionTypeValidator(makeControl(value))).toBeNull();
     });
 
-    it.each(['transfer', 'INCOME', ' salary ', 123, true, {}])('geçersiz türü reddeder: %s', (value) => {
-      expect(transactionTypeValidator(makeControl(value))).toEqual({ invalidType: true });
-    });
+    it.each(['transfer', 'INCOME', ' salary ', 123, true, {}])(
+      'geçersiz türü reddeder: %s',
+      (value) => {
+        expect(transactionTypeValidator(makeControl(value))).toEqual({ invalidType: true });
+      },
+    );
 
     it.each([null, undefined, ''])('boş değeri required validatorına bırakır: %j', (value) => {
       expect(transactionTypeValidator(makeControl(value))).toBeNull();
@@ -83,23 +94,35 @@ describe('Transaction custom validators', () => {
   });
 
   describe('validDateValidator', () => {
-    it.each(['2026-12-07', '2026-02-28', '2024-02-29', '2000-02-29', '2026-01-01']) (
-      'geçerli takvim tarihi: %s', (value) => {
+    it.each(['2026-12-07', '2026-02-28', '2024-02-29', '2000-02-29', '2026-01-01'])(
+      'geçerli takvim tarihi: %s',
+      (value) => {
         expect(validDateValidator(makeControl(value))).toBeNull();
       },
     );
 
-    it.each(['2026-02-30', '2026-02-29', '1900-02-29', '2026-04-31', '2026-13-01', '2026-00-01', '2026-01-00', '2026-01-32']) (
-      'geçersiz takvim tarihi: %s', (value) => {
-        // Hata fırlatmak yerine ValidationErrors döndürmesi de sınanır.
-        expect(validDateValidator(makeControl(value))).toEqual({ invalidDate: true });
-      },
-    );
+    it.each([
+      '2026-02-30',
+      '2026-02-29',
+      '1900-02-29',
+      '2026-04-31',
+      '2026-13-01',
+      '2026-00-01',
+      '2026-01-00',
+      '2026-01-32',
+    ])('geçersiz takvim tarihi: %s', (value) => {
+      // Hata fırlatmak yerine ValidationErrors döndürmesi de sınanır.
+      expect(validDateValidator(makeControl(value))).toEqual({ invalidDate: true });
+    });
 
-    it.each(['07/12/2026', '2026-2-7', '2026-12-07T00:00:00Z', 'abc']) (
-      'yanlış formatı pattern validatorına bırakır: %s', (value) => {
+    it.each(['07/12/2026', '2026-2-7', '2026-12-07T00:00:00Z', 'abc'])(
+      'yanlış formatı pattern validatorına bırakır: %s',
+      (value) => {
         expect(validDateValidator(makeControl(value))).toBeNull();
-        const control = new FormControl(value, [Validators.pattern(DATE_PATTERN), validDateValidator]);
+        const control = new FormControl(value, [
+          Validators.pattern(DATE_PATTERN),
+          validDateValidator,
+        ]);
         expect(control.hasError('pattern')).toBe(true);
         expect(control.hasError('invalidDate')).toBe(false);
       },
@@ -114,7 +137,11 @@ describe('Transaction custom validators', () => {
     });
 
     it('required, pattern ve invalidDate hatalarını birbirinden ayırır', () => {
-      const control = new FormControl('', [Validators.required, Validators.pattern(DATE_PATTERN), validDateValidator]);
+      const control = new FormControl('', [
+        Validators.required,
+        Validators.pattern(DATE_PATTERN),
+        validDateValidator,
+      ]);
       expect(control.errors).toEqual({ required: true });
       control.setValue('07/12/2026');
       expect(control.hasError('pattern')).toBe(true);
@@ -127,33 +154,57 @@ describe('Transaction custom validators', () => {
   });
 
   describe('categoryCompatibilityValidator', () => {
-    it.each(INCOME_CATEGORIES.map((c) => [c] as const))('gelir kategorisini kabul eder: %s', (category) => {
-      expect(categoryCompatibilityValidator(makeGroup('income', category))).toBeNull();
-    });
+    it.each(INCOME_CATEGORIES.map((c) => [c] as const))(
+      'gelir kategorisini kabul eder: %s',
+      (category) => {
+        expect(categoryCompatibilityValidator(makeGroup('income', category))).toBeNull();
+      },
+    );
 
-    it.each(EXPENSE_CATEGORIES.map((c) => [c] as const))('gider kategorisini kabul eder: %s', (category) => {
-      expect(categoryCompatibilityValidator(makeGroup('expense', category))).toBeNull();
-    });
+    it.each(EXPENSE_CATEGORIES.map((c) => [c] as const))(
+      'gider kategorisini kabul eder: %s',
+      (category) => {
+        expect(categoryCompatibilityValidator(makeGroup('expense', category))).toBeNull();
+      },
+    );
 
-    it.each(EXPENSE_CATEGORIES.map((c) => [c] as const))('gelir için gider kategorisini reddeder: %s', (category) => {
-      expect(categoryCompatibilityValidator(makeGroup('income', category))).toEqual({ categoryMismatch: true });
-    });
+    it.each(EXPENSE_CATEGORIES.map((c) => [c] as const))(
+      'gelir için gider kategorisini reddeder: %s',
+      (category) => {
+        expect(categoryCompatibilityValidator(makeGroup('income', category))).toEqual({
+          categoryMismatch: true,
+        });
+      },
+    );
 
-    it.each(INCOME_CATEGORIES.map((c) => [c] as const))('gider için gelir kategorisini reddeder: %s', (category) => {
-      expect(categoryCompatibilityValidator(makeGroup('expense', category))).toEqual({ categoryMismatch: true });
-    });
+    it.each(INCOME_CATEGORIES.map((c) => [c] as const))(
+      'gider için gelir kategorisini reddeder: %s',
+      (category) => {
+        expect(categoryCompatibilityValidator(makeGroup('expense', category))).toEqual({
+          categoryMismatch: true,
+        });
+      },
+    );
 
     it.each(['income', 'expense'])('bilinmeyen kategoriyi reddeder: %s', (type) => {
-      expect(categoryCompatibilityValidator(makeGroup(type, 'unknown'))).toEqual({ categoryMismatch: true });
+      expect(categoryCompatibilityValidator(makeGroup(type, 'unknown'))).toEqual({
+        categoryMismatch: true,
+      });
     });
 
-    it.each([null, undefined, ''])('boş kategoriyi required validatorına bırakır: %j', (category) => {
-      expect(categoryCompatibilityValidator(makeGroup('income', category))).toBeNull();
-    });
+    it.each([null, undefined, ''])(
+      'boş kategoriyi required validatorına bırakır: %j',
+      (category) => {
+        expect(categoryCompatibilityValidator(makeGroup('income', category))).toBeNull();
+      },
+    );
 
-    it.each([null, undefined, '', 'transfer', 123])('geçersiz türü type validatorına bırakır: %j', (type) => {
-      expect(categoryCompatibilityValidator(makeGroup(type, 'rent'))).toBeNull();
-    });
+    it.each([null, undefined, '', 'transfer', 123])(
+      'geçersiz türü type validatorına bırakır: %j',
+      (type) => {
+        expect(categoryCompatibilityValidator(makeGroup(type, 'rent'))).toBeNull();
+      },
+    );
 
     it('uyumsuzluk hatasını FormControl yerine FormGroup üzerinde tutar', () => {
       const form = new FormGroup(

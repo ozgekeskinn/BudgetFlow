@@ -1,17 +1,14 @@
 import { computed, Service, signal, inject, effect } from '@angular/core';
 import { MOCK_TRANSACTIONS } from '../data/mock-transactions';
-import {
-  type Transaction,
-  type TransactionInput,
-  INCOME_CATEGORIES,
-  EXPENSE_CATEGORIES,
-} from '../models/transaction.model';
+import { type Transaction, type TransactionInput } from '../models/transaction.model';
 
 import { getDateValidationError } from '../utils/date.utils';
 
 import { StorageService } from './storage-service';
 import { STORAGE_KEYS } from '../constants/storage-keys';
 import { isValidStoredArray, isValidStoredTransaction } from '../utils/storage.utils';
+
+import { isIncomeCategory, isExpenseCategory } from '../utils/transaction.utils';
 
 @Service()
 export class TransactionService {
@@ -47,34 +44,26 @@ export class TransactionService {
   }
 
   private validateTransaction(data: TransactionInput): void {
-    if (data.description.trim() === '') throw new Error('İşlem açıklaması boş bırakılamaz.');
+    if (data.description.trim() === '') {
+      throw new Error('İşlem açıklaması boş bırakılamaz.');
+    }
 
-    if (!Number.isFinite(data.amount) || data.amount <= 0)
+    if (!Number.isFinite(data.amount) || data.amount <= 0) {
       throw new Error('İşlem tutarı sıfırdan büyük ve geçerli bir sayı olmalıdır.');
-
-    if (data.type !== 'expense' && data.type !== 'income') throw new Error('Geçersiz işlem türü.');
-
-    if (data.type === 'income') {
-      const isValidCategory: boolean = INCOME_CATEGORIES.some((category) => {
-        return category === data.category;
-      });
-
-      if (!isValidCategory) {
-        throw new Error('Geçersiz gelir kategorisi.');
-      }
     }
 
-    if (data.type === 'expense') {
-      const isValidCategory: boolean = EXPENSE_CATEGORIES.some((category) => {
-        return category === data.category;
-      });
-
-      if (!isValidCategory) {
-        throw new Error('Geçersiz gider kategorisi.');
-      }
+    if (data.type !== 'expense' && data.type !== 'income') {
+      throw new Error('Geçersiz işlem türü.');
     }
 
-    // Tarih formatı doğrulaması
+    if (data.type === 'income' && !isIncomeCategory(data.category)) {
+      throw new Error('Geçersiz gelir kategorisi.');
+    }
+
+    if (data.type === 'expense' && !isExpenseCategory(data.category)) {
+      throw new Error('Geçersiz gider kategorisi.');
+    }
+
     const dateError = getDateValidationError(data.date);
 
     if (dateError === 'invalid-format') {

@@ -107,11 +107,7 @@
             <span>İlerleme</span>
 
             <strong class="goal-card__percentage">
-              %{{
-                goal.percentage.toLocaleString('tr-TR', {
-                  maximumFractionDigits: 2,
-                })
-              }}
+              %{{ goal.percentage | number: '1.0-2' : 'tr' }}
             </strong>
           </div>
 

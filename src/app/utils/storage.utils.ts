@@ -1,7 +1,12 @@
 import { Budget } from '../models/budget.model';
 import { Goal } from '../models/goal.model';
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, Transaction } from '../models/transaction.model';
 import { getDateValidationError } from './date.utils';
+
+import { MONTH_PATTERN } from '../constants/validation';
+
+import type { Transaction } from '../models/transaction.model';
+
+import { isIncomeCategory, isExpenseCategory } from './transaction.utils';
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -37,17 +42,11 @@ export function isValidStoredBudget(value: unknown): value is Budget {
   if (!isRecord(value)) return false;
   const { id, category, month, limit } = value;
 
-  const categoryIsValid = EXPENSE_CATEGORIES.some(
-    (expenseCategory) => expenseCategory === category,
-  );
-
-  const regex = /^\d{4}-(0[1-9]|1[0-2])$/;
-
   if (typeof id !== 'number' || !Number.isSafeInteger(id) || id <= 0) return false;
 
-  if (!categoryIsValid) return false;
+  if (!isExpenseCategory(category)) return false;
 
-  if (typeof month !== 'string' || !regex.test(month)) {
+  if (typeof month !== 'string' || !MONTH_PATTERN.test(month)) {
     return false;
   }
 
@@ -58,27 +57,36 @@ export function isValidStoredBudget(value: unknown): value is Budget {
 
 export function isValidStoredTransaction(value: unknown): value is Transaction {
   if (!isRecord(value)) return false;
+
   const { id, description, amount, type, category, date } = value;
 
-  if (typeof id !== 'number' || !Number.isSafeInteger(id) || id <= 0) return false;
-
-  if (typeof description !== 'string' || description.trim().length === 0) return false;
-
-  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) return false;
-
-  if (type !== 'income' && type !== 'expense') return false;
-
-  if (type === 'income') {
-    const categoryIsValid = INCOME_CATEGORIES.some((incomeCategory) => incomeCategory === category);
-    if (!categoryIsValid) return false;
-  } else {
-    const categoryIsValid = EXPENSE_CATEGORIES.some(
-      (expenseCategory) => expenseCategory === category,
-    );
-    if (!categoryIsValid) return false;
+  if (typeof id !== 'number' || !Number.isSafeInteger(id) || id <= 0) {
+    return false;
   }
 
-  if (getDateValidationError(date) !== null) return false;
+  if (typeof description !== 'string' || description.trim().length === 0) {
+    return false;
+  }
+
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+    return false;
+  }
+
+  if (type !== 'income' && type !== 'expense') {
+    return false;
+  }
+
+  if (type === 'income' && !isIncomeCategory(category)) {
+    return false;
+  }
+
+  if (type === 'expense' && !isExpenseCategory(category)) {
+    return false;
+  }
+
+  if (getDateValidationError(date) !== null) {
+    return false;
+  }
 
   return true;
 }

@@ -7,6 +7,8 @@ import { StorageService } from './storage-service';
 import { STORAGE_KEYS } from '../constants/storage-keys';
 import { isValidStoredBudgetArray } from '../utils/storage.utils';
 
+import { MONTH_PATTERN } from '../constants/validation';
+
 @Service()
 export class BudgetService {
   private readonly storageService = inject(StorageService);
@@ -49,8 +51,7 @@ export class BudgetService {
       throw new Error('Bütçe limiti sıfırdan büyük ve geçerli bir sayı olmalıdır.');
 
     // Ay doğrulaması
-    const monthPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
-    if (!monthPattern.test(data.month)) {
+    if (!MONTH_PATTERN.test(data.month)) {
       throw new Error('Ay YYYY-MM formatında olmalıdır.');
     }
 

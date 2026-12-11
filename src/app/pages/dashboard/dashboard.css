@@ -3,7 +3,6 @@
 }
 
 .dashboard__toolbar,
-.dashboard__card,
 .dashboard__spending {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -34,7 +33,6 @@
 }
 
 .dashboard__count,
-.dashboard__card-description,
 .dashboard__spending-label,
 .dashboard__spending-footer {
   color: var(--color-text-muted);
@@ -82,15 +80,6 @@
   gap: 20px;
 }
 
-.dashboard__card {
-  --accent: var(--color-primary-accent);
-  --tint: var(--color-primary-tint);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-}
-
 .dashboard__card--income {
   --accent: var(--color-success);
   --tint: var(--color-success-tint);
@@ -107,37 +96,6 @@
   --tint: var(--color-purple-tint);
 }
 
-.dashboard__card-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: var(--tint);
-  color: var(--accent);
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.dashboard__card-title {
-  margin: 4px 0 0;
-  color: var(--color-text-subtle);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.dashboard__card-value {
-  margin: 0;
-  max-width: 100%;
-  color: var(--accent);
-  font-size: clamp(20px, 2vw, 28px);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.dashboard__card-description,
 .dashboard__spending-label {
   margin: 0;
   overflow-wrap: anywhere;
@@ -203,6 +161,94 @@
   line-height: 1.5;
 }
 
+.dashboard__analysis {
+  margin-top: 24px;
+  padding: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.dashboard__analysis-description {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  margin: 8px 0 24px;
+}
+
+.analysis-month {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.analysis-month:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.analysis-month__title {
+  margin: 0 0 16px;
+  color: var(--color-text);
+}
+
+.analysis-row {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) 125px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.analysis-row strong {
+  text-align: right;
+  color: var(--color-text);
+}
+
+.analysis-track {
+  height: 12px;
+  background: var(--color-border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.analysis-bar {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.analysis-bar--income {
+  background: var(--color-success);
+}
+
+.analysis-bar--expense {
+  background: var(--color-danger);
+}
+
+.analysis-month__balance {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  text-align: right;
+}
+
+@media (max-width: 480px) {
+  .dashboard__analysis {
+    padding: 16px;
+  }
+
+  .analysis-row {
+    grid-template-columns: 40px minmax(0, 1fr) 100px;
+    gap: 8px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analysis-bar {
+    transition: none;
+  }
+}
+
 @media (max-width: 1200px) {
   .dashboard__summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -216,7 +262,6 @@
   }
 
   .dashboard__toolbar,
-  .dashboard__card,
   .dashboard__spending {
     padding: 16px;
   }

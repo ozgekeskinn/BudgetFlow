@@ -17,13 +17,14 @@ import {
 } from '../../models/transaction.model';
 import { DATE_PATTERN } from '../../constants/validation';
 
+import { whitespaceValidator, positiveAmountValidator } from '../../validators/common.validators';
+
 import {
-  whitespaceValidator,
-  positiveAmountValidator,
   transactionTypeValidator,
   validDateValidator,
   categoryCompatibilityValidator,
 } from '../../validators/transaction.validators';
+
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { TransactionService } from '../../services/transaction-service';
@@ -35,6 +36,8 @@ import { Modal } from '../../components/modal/modal';
 import { ToastService } from '../../services/toast-service';
 
 import { CategoryPipe } from '../../pipes/category-pipe';
+
+import { shouldShowError } from '../../utils/form.utils';
 
 export type TransactionLoadError = 'invalid-id' | 'not-found';
 
@@ -138,9 +141,7 @@ export class TransactionForm {
     return this.transactionForm.controls;
   }
 
-  shouldShowError(control: AbstractControl): boolean {
-    return control.invalid && (control.touched || control.dirty);
-  }
+  readonly shouldShowError = shouldShowError;
 
   async onSubmit(): Promise<void> {
     if (this.loadError() !== null) return;

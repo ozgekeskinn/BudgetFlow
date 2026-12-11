@@ -1,9 +1,14 @@
+import { registerLocaleData } from '@angular/common';
+import localeTr from '@angular/common/locales/tr';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Dashboard } from './dashboard';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TransactionService } from '../../services/transaction-service';
 import type { TransactionInput } from '../../models/transaction.model';
 import { STORAGE_KEYS } from '../../constants/storage-keys';
+
+
+registerLocaleData(localeTr);
 
 // Test isolation: her test temiz storage ile başlar ve mock verileri yükler.
 beforeEach(() => {
@@ -59,7 +64,7 @@ describe('Dashboard', () => {
   }
 
   function cardValue(kind: string): string {
-    return text(`.dashboard__card--${kind} .dashboard__card-value`);
+    return text(`.dashboard__card--${kind} .summary-card__value`);
   }
 
   function changeMonthInDOM(month: string): void {
@@ -311,6 +316,59 @@ describe('Dashboard', () => {
     });
   });
 
+  describe('Three-month financial analysis', () => {
+    it('should calculate the three monthly summaries from the mock transactions', () => {
+      selectMonth('2026-12');
+      expect(component.lastThreeMonthsSummary()).toEqual([
+        { month: '2026-10', income: 34000, expense: 11600, balance: 22400 },
+        { month: '2026-11', income: 35000, expense: 1750, balance: 33250 },
+        { month: '2026-12', income: 43500, expense: 14400, balance: 29100 },
+      ]);
+      expect(component.maximumAnalysisAmount()).toBe(43500);
+    });
+
+    it('should handle year boundaries and empty months', () => {
+      selectMonth('2027-01');
+      expect(component.lastThreeMonthsSummary().map(summary => summary.month)).toEqual([
+        '2026-11', '2026-12', '2027-01',
+      ]);
+      expect(component.lastThreeMonthsSummary()[2]).toEqual({
+        month: '2027-01', income: 0, expense: 0, balance: 0,
+      });
+      selectMonth('2027-06');
+      expect(component.lastThreeMonthsSummary().every(summary => summary.income === 0 && summary.expense === 0)).toBe(true);
+      expect(component.maximumAnalysisAmount()).toBe(1);
+    });
+
+    it('should update analysis after adding, editing and deleting a transaction', () => {
+      selectMonth('2027-03');
+      const added = service.addTransaction(income);
+      expect(component.lastThreeMonthsSummary()[0].income).toBe(1000);
+      expect(component.maximumAnalysisAmount()).toBe(1000);
+      service.updateTransaction(added.id, { ...income, amount: 2000, date: '2027-02-15' });
+      expect(component.lastThreeMonthsSummary()[0].income).toBe(0);
+      expect(component.lastThreeMonthsSummary()[1].income).toBe(2000);
+      expect(component.maximumAnalysisAmount()).toBe(2000);
+      service.deleteTransaction(added.id);
+      expect(component.maximumAnalysisAmount()).toBe(1);
+    });
+
+    it('should render Turkish month labels and scale bars against a shared maximum', () => {
+      changeMonthInDOM('2027-03');
+      service.addTransaction(income);
+      service.addTransaction(expense);
+      fixture.detectChanges();
+      const months = (fixture.nativeElement as HTMLElement).querySelectorAll('.analysis-month');
+      expect(months).toHaveLength(3);
+      expect(Array.from(months, month => month.querySelector('.analysis-month__title')?.textContent?.trim())).toEqual([
+        'Ocak 2027', 'Şubat 2027', 'Mart 2027',
+      ]);
+      expect(element('.analysis-month:first-of-type .analysis-bar--income').style.width).toBe('100%');
+      expect(element('.analysis-month:first-of-type .analysis-bar--expense').style.width).toBe('25%');
+      expect(text('.analysis-month:first-of-type .analysis-month__balance')).toBe('Bakiye: 750,00 ₺');
+    });
+  });
+
   describe('Dashboard template integration', () => {
     beforeEach(() => {
       selectMonth('2026-12');
@@ -320,7 +378,7 @@ describe('Dashboard', () => {
     it('should render the page title, description and four summary cards', () => {
       expect(text('.page__title')).toBe(component.pageTitle);
       expect(text('.page__description')).toBe(component.pageDescription);
-      expect((fixture.nativeElement as HTMLElement).querySelectorAll('.dashboard__card')).toHaveLength(4);
+      expect((fixture.nativeElement as HTMLElement).querySelectorAll('app-summary-card')).toHaveLength(4);
     });
 
     it('should render an accessible month input bound to the selected month', () => {
@@ -385,7 +443,7 @@ describe('Dashboard', () => {
       expect(text('.dashboard__spending-percentage')).toBe('—');
       expect((fixture.nativeElement as HTMLElement).querySelector('.dashboard__progress')).toBeNull();
       expect(text('.dashboard__notice')).toContain('harcama oranı hesaplanamıyor');
-      expect(element('.dashboard__card--balance').classList.contains('dashboard__card--negative')).toBe(true);
+      expect(element('.dashboard__card--balance .summary-card').getAttribute('data-color')).toBe('red');
     });
 
     it('should render the full percentage and warning for overspending', () => {
@@ -398,7 +456,7 @@ describe('Dashboard', () => {
       expect(text('.dashboard__spending-percentage')).toBe('%150,00');
       expect(element('.dashboard__progress').classList.contains('dashboard__progress--over')).toBe(true);
       expect(text('.dashboard__notice')).toContain('harcamaların gelirlerini aşıyor');
-      expect(element('.dashboard__card--balance').classList.contains('dashboard__card--negative')).toBe(true);
+      expect(element('.dashboard__card--balance .summary-card').getAttribute('data-color')).toBe('red');
     });
 
     it('should not mark exactly 100 percent as overspending', () => {
@@ -409,7 +467,7 @@ describe('Dashboard', () => {
       expect(cardValue('percentage')).toBe('%100,00');
       expect(element<HTMLProgressElement>('.dashboard__progress').value).toBe(100);
       expect(element('.dashboard__progress').classList.contains('dashboard__progress--over')).toBe(false);
-      expect(element('.dashboard__card--balance').classList.contains('dashboard__card--negative')).toBe(false);
+      expect(element('.dashboard__card--balance .summary-card').getAttribute('data-color')).toBe('blue');
       expect((fixture.nativeElement as HTMLElement).querySelector('.dashboard__notice')).toBeNull();
     });
 
@@ -440,7 +498,7 @@ describe('Dashboard', () => {
       service.updateTransaction(added.id, expense);
       fixture.detectChanges();
       expect(cardValue('balance')).toBe('750,00 ₺');
-      expect(element('.dashboard__card--balance').classList.contains('dashboard__card--negative')).toBe(false);
+      expect(element('.dashboard__card--balance .summary-card').getAttribute('data-color')).toBe('blue');
       expect(element('.dashboard__progress').classList.contains('dashboard__progress--over')).toBe(false);
       expect((fixture.nativeElement as HTMLElement).querySelector('.dashboard__notice')).toBeNull();
     });

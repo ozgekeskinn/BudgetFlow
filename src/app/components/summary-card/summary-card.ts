@@ -15,4 +15,5 @@ export class SummaryCard {
   readonly value = input.required<string | number>();
   readonly icon = input.required<LucideIcon>();
   readonly color = input<SummaryCardColor>('blue');
+  readonly description = input<string>('');
 }

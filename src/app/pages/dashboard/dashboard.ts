@@ -2,16 +2,21 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { TransactionService } from '../../services/transaction-service';
 import type { Transaction } from '../../models/transaction.model';
 
-import { DecimalPipe, registerLocaleData } from '@angular/common';
-import localeTr from '@angular/common/locales/tr';
-import { getCurrentMonth } from '../../utils/date.utils';
-
 import { TryFormatPipe } from '../../pipes/try-format-pipe';
 
-registerLocaleData(localeTr);
+import { MONTH_PATTERN } from '../../constants/validation';
+import { DecimalPipe, DatePipe } from '@angular/common';
+
+import { SummaryCard } from '../../components/summary-card/summary-card';
+
+import { LucideTrendingUp, LucideTrendingDown, LucideWallet, LucidePercent } from '@lucide/angular';
+
+import type { MonthlyFinancialSummary } from '../../models/financial-summary.model';
+
+import { getCurrentMonth, getLastThreeMonths } from '../../utils/date.utils';
 
 @Component({
-  imports: [DecimalPipe, TryFormatPipe],
+  imports: [DecimalPipe, TryFormatPipe, SummaryCard, DatePipe],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
@@ -23,6 +28,11 @@ export class Dashboard {
   private readonly transactionService = inject(TransactionService);
   readonly transactions = this.transactionService.transactions;
   readonly selectedMonth = signal<string>(getCurrentMonth());
+
+  readonly incomeIcon = LucideTrendingUp;
+  readonly expenseIcon = LucideTrendingDown;
+  readonly balanceIcon = LucideWallet;
+  readonly percentageIcon = LucidePercent;
 
   // Aylık işlemler
   readonly monthlyTransactions = computed<Transaction[]>(() => {
@@ -61,9 +71,44 @@ export class Dashboard {
     return (expense / income) * 100;
   });
 
+  readonly lastThreeMonthsSummary = computed<MonthlyFinancialSummary[]>(() => {
+    const months = getLastThreeMonths(this.selectedMonth());
+
+    const transactions = this.transactions();
+
+    return months.map((month) => {
+      const monthlyTransactions = transactions.filter((transaction) => {
+        return transaction.date.startsWith(month);
+      });
+
+      const income = monthlyTransactions
+        .filter((transaction) => transaction.type === 'income')
+        .reduce((sum, transaction) => sum + transaction.amount, 0);
+
+      const expense = monthlyTransactions
+        .filter((transaction) => transaction.type === 'expense')
+        .reduce((sum, transaction) => sum + transaction.amount, 0);
+
+      return {
+        month,
+        income,
+        expense,
+        balance: income - expense,
+      };
+    });
+  });
+
+  readonly maximumAnalysisAmount = computed<number>(() => {
+    const amounts = this.lastThreeMonthsSummary().flatMap((summary) => [
+      summary.income,
+      summary.expense,
+    ]);
+
+    return Math.max(1, ...amounts);
+  });
+
   onMonthChange(month: string): void {
-    const monthPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
-    if (!monthPattern.test(month)) return;
+    if (!MONTH_PATTERN.test(month)) return;
     this.selectedMonth.set(month);
   }
 }

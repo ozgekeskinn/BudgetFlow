@@ -7,13 +7,12 @@ import { Router } from '@angular/router';
 import { ToastService } from '../../services/toast-service';
 import { Modal } from '../../components/modal/modal';
 
-import { DecimalPipe, registerLocaleData } from '@angular/common';
-import localeTr from '@angular/common/locales/tr';
+import { DecimalPipe } from '@angular/common';
 
 import { TryFormatPipe } from '../../pipes/try-format-pipe';
 import { CategoryPipe } from '../../pipes/category-pipe';
 
-registerLocaleData(localeTr);
+import { MONTH_PATTERN } from '../../constants/validation';
 
 @Component({
   imports: [Modal, DecimalPipe, TryFormatPipe, CategoryPipe],
@@ -22,8 +21,8 @@ registerLocaleData(localeTr);
   templateUrl: './budgets.html',
 })
 export class Budgets {
-  pageTitle: string = 'Bütçelerim';
-  pageDescription: string = 'Aylık harcama limitlerini belirle ve takip et.';
+  readonly pageTitle: string = 'Bütçelerim';
+  readonly pageDescription: string = 'Aylık harcama limitlerini belirle ve takip et.';
 
   private readonly budgetService = inject(BudgetService);
   private readonly transactionService = inject(TransactionService);
@@ -40,8 +39,8 @@ export class Budgets {
   private readonly deleteModal = viewChild.required<Modal>('deleteModal');
 
   onMonthChange(month: string): void {
-    const monthPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
-    if (!monthPattern.test(month)) return;
+    if (!MONTH_PATTERN.test(month)) return;
+
     this.selectedMonth.set(month);
   }
 
@@ -105,12 +104,17 @@ export class Budgets {
     const id = this.pendingDeleteId;
     this.pendingDeleteId = null;
 
-    const isDeleted: boolean = this.budgetService.deleteBudget(id);
+    try {
+      const isDeleted: boolean = this.budgetService.deleteBudget(id);
 
-    if (isDeleted) {
-      this.toastService.success('Bütçe başarıyla silindi.');
-    } else {
-      this.toastService.show('error', 'Silme işlemi başarısız', 'Silinecek bütçe bulunamadı.');
+      if (isDeleted) {
+        this.toastService.success('Bütçe başarıyla silindi.');
+      } else {
+        this.toastService.show('error', 'Silme işlemi başarısız', 'Silinecek bütçe bulunamadı.');
+      }
+    } catch (error: unknown) {
+      console.error('Bütçe silinirken hata oluştu.', error);
+      this.toastService.show('error', 'Silme işlemi başarısız', 'Bütçe silinirken beklenmeyen bir hata oluştu.');
     }
   }
 

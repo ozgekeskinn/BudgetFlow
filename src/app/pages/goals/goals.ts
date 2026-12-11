@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { ToastService } from '../../services/toast-service';
 import { Modal } from '../../components/modal/modal';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { positiveAmountValidator } from '../../validators/transaction.validators';
+import { positiveAmountValidator } from '../../validators/common.validators';
 
 import { SummaryCard } from '../../components/summary-card/summary-card';
 import {
@@ -20,6 +20,7 @@ import {
 } from '@lucide/angular';
 
 import { TryFormatPipe } from '../../pipes/try-format-pipe';
+import { DecimalPipe } from '@angular/common';
 
 @Component({
   imports: [
@@ -34,6 +35,7 @@ import { TryFormatPipe } from '../../pipes/try-format-pipe';
     LucidePlus,
     LucideCircleAlert,
     TryFormatPipe,
+    DecimalPipe,
   ],
   selector: 'app-goals',
   styleUrl: './goals.css',
@@ -113,18 +115,33 @@ export class Goals {
 
   onConfirmDelete(): void {
     if (this.pendingDeleteId === null) return;
+
     const id = this.pendingDeleteId;
 
     this.pendingDeleteId = null;
-    const isDeleted: boolean = this.goalService.deleteGoal(id);
 
-    if (isDeleted) {
+    try {
+      const isDeleted = this.goalService.deleteGoal(id);
+
+      if (!isDeleted) {
+        this.toastService.show('error', 'Silme başarısız', 'Silinecek hedef bulunamadı.');
+
+        return;
+      }
+
       if (this.activeSavingsGoalId() === id) {
         this.onCancelSavings();
       }
+
       this.toastService.show('success', 'Silme başarılı', 'Hedef başarıyla silindi.');
-    } else {
-      this.toastService.show('error', 'Silme başarısız', 'Silinecek hedef bulunamadı.');
+    } catch (error: unknown) {
+      console.error('Hedef silinirken hata oluştu.', error);
+
+      this.toastService.show(
+        'error',
+        'Silme başarısız',
+        'Hedef silinirken beklenmeyen bir hata oluştu.',
+      );
     }
   }
 

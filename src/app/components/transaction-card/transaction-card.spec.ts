@@ -1,7 +1,12 @@
+import { registerLocaleData } from '@angular/common';
+import localeTr from '@angular/common/locales/tr';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TransactionCard } from './transaction-card';
 import { type Transaction } from '../../models/transaction.model';
+
+registerLocaleData(localeTr);
+
 
 describe('TransactionCard', () => {
   let fixture: ComponentFixture<TransactionCard>;
@@ -57,6 +62,20 @@ describe('TransactionCard', () => {
     fixture.detectChanges();
     expect(displayedText('.transaction-card__category')).toBe('Yeme İçme');
     expect(displayedText('.transaction-card__amount')).toBe('−42,50 ₺');
+  });
+
+  it('renders a readable Turkish date and preserves the ISO datetime attribute', () => {
+    expect(displayedText('.transaction-card__date')).toBe('01 Aralık 2026');
+    const dateElement = (fixture.nativeElement as HTMLElement).querySelector('time');
+    expect(dateElement?.getAttribute('datetime')).toBe(income.date);
+    expect(component.transaction().date).toBe(income.date);
+  });
+
+  it('updates the formatted date when the transaction input changes', () => {
+    fixture.componentRef.setInput('transaction', expense);
+    fixture.detectChanges();
+    expect(displayedText('.transaction-card__date')).toBe('02 Aralık 2026');
+    expect((fixture.nativeElement as HTMLElement).querySelector('time')?.getAttribute('datetime')).toBe(expense.date);
   });
 
   it('preserves raw numeric amount and category in the signal input', () => {
