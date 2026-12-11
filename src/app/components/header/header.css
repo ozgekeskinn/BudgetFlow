@@ -12,6 +12,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
 
   padding: 16px 32px;
 
@@ -71,10 +72,18 @@
   line-height: 1.5;
 }
 
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
 .header__user {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 
   padding: 7px 13px 7px 7px;
 
@@ -104,14 +113,67 @@
 
 .header__welcome {
   margin: 0;
+  min-width: 0;
+  max-width: 240px;
 
   color: #cbd5e1;
   font-size: 13px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .header__welcome strong {
   color: var(--header-text);
   font-weight: 600;
+}
+
+.header__logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  min-height: 44px;
+  padding: 10px 15px;
+  flex-shrink: 0;
+
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.header__logout svg {
+  flex-shrink: 0;
+  color: #f87171;
+}
+
+.header__logout:hover {
+  background-color: rgb(239 68 68 / 12%);
+  border-color: rgb(248 113 113 / 40%);
+  color: #fca5a5;
+}
+
+.header__logout:active {
+  background-color: rgb(239 68 68 / 20%);
+}
+
+.header__logout:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
 }
 
 .header__menu-toggle {
@@ -163,6 +225,11 @@
     gap: 12px;
   }
 
+  .header__actions {
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
   .header__welcome {
     display: none;
   }
@@ -172,6 +239,17 @@
     padding: 4px;
     border: none;
     background: transparent;
+  }
+
+  .header__logout {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+
+  .header__logout-text {
+    display: none;
   }
 }
 
@@ -194,6 +272,9 @@
 
   .header__title {
     font-size: 18px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .header__description {
@@ -204,10 +285,25 @@
     width: 36px;
     height: 36px;
   }
+
+  .header__actions {
+    gap: 6px;
+  }
+
+  .header__logout {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+  }
+
+  .header__user {
+    padding: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header__menu-toggle {
+  .header__menu-toggle,
+  .header__logout {
     transition: none;
   }
 }

@@ -10,15 +10,20 @@ import { Settings } from './pages/settings/settings';
 import { Login } from './pages/login/login';
 import { BudgetForm } from './pages/budget-form/budget-form';
 import { GoalForm } from './pages/goal-form/goal-form';
+import { authGuard } from './guards/auth-guard';
+import { guestGuard } from './guards/guest-guard';
 
 export const routes: Routes = [
   {
     path: 'login',
     component: Login,
+    canActivate: [guestGuard],
   },
   {
     path: '',
     component: MainLayout,
+    canActivate: [authGuard],
+    canActivateChild: [authGuard],
     children: [
       {
         path: '',

@@ -1,38 +1,184 @@
-import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { App } from './app';
 import { routes } from './app.routes';
+import { AuthService } from './services/auth-service';
+import { Header } from './components/header/header';
+import { Login } from './pages/login/login';
+import { STORAGE_KEYS } from './constants/storage-keys';
 
-describe('App', () => {
+const isolatedKeys = [STORAGE_KEYS.AUTH, STORAGE_KEYS.TRANSACTIONS, STORAGE_KEYS.BUDGETS, STORAGE_KEYS.GOALS];
+const protectedUrls = [
+  '/dashboard', '/transactions', '/transactions/add', '/transactions/edit/1',
+  '/budgets', '/budgets/add', '/budgets/edit/1', '/goals', '/goals/add',
+  '/goals/edit/1', '/users', '/settings',
+];
+
+describe('App - authentication and real route configuration', () => {
+  let fixture: ComponentFixture<App>;
+  let router: Router;
+  let http: HttpTestingController;
+
   beforeEach(async () => {
+    isolatedKeys.forEach(key => localStorage.removeItem(key));
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
+    router = TestBed.inject(Router);
+    http = TestBed.inject(HttpTestingController);
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+  afterEach(() => {
+    try { http.verify(); } finally {
+      isolatedKeys.forEach(key => localStorage.removeItem(key));
+    }
   });
 
-  it('should render the application name', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const router = TestBed.inject(Router);
-
+  function start(): void {
+    fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    await router.navigateByUrl('/dashboard');
-    await fixture.whenStable();
+  }
 
+  async function navigate(url: string): Promise<void> {
+    await router.navigateByUrl(url);
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
 
-    const compiled = fixture.nativeElement as HTMLElement;
+  function query(selector: string): HTMLElement | null {
+    return (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(selector);
+  }
 
-    expect(compiled.querySelector('app-header')).not.toBeNull();
-    expect(compiled.querySelector('app-sidebar')).not.toBeNull();
-    expect(compiled.querySelector('app-dashboard')).not.toBeNull();
-    expect(compiled.textContent).toContain('BudgetFlow');
+  function expectLogin(): void {
+    expect(router.url).toBe('/login');
+    expect(query('app-login')).not.toBeNull();
+    expect(query('app-header')).toBeNull();
+    expect(query('app-sidebar')).toBeNull();
+  }
+
+  function expectDashboard(): void {
+    expect(router.url).toBe('/dashboard');
+    expect(query('app-dashboard')).not.toBeNull();
+    expect(query('app-header')).not.toBeNull();
+    expect(query('app-sidebar')).not.toBeNull();
+    expect(query('app-login')).toBeNull();
+  }
+
+  it('creates the app', () => {
+    start();
+    expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('redirects the root URL to login for a guest', async () => {
+    start();
+    await navigate('/');
+    expectLogin();
+  });
+
+  it('renders login directly without the protected layout', async () => {
+    start();
+    await navigate('/login');
+    expectLogin();
+  });
+
+  it.each(protectedUrls)('blocks an unauthenticated visit to %s', async (url) => {
+    start();
+    await navigate(url);
+    expectLogin();
+    expect(query('app-dashboard')).toBeNull();
+    http.expectNone('https://jsonplaceholder.typicode.com/users');
+  });
+
+  it('redirects an unknown guest URL through the protected dashboard to login', async () => {
+    start();
+    await navigate('/unknown-test-route');
+    expectLogin();
+  });
+
+  it('renders the application name and dynamic header for an authenticated user', async () => {
+    TestBed.inject(AuthService).login('Özge');
+    start();
+    await navigate('/dashboard');
+    expectDashboard();
+    expect(query('.header__title')?.textContent).toContain('BudgetFlow');
+    expect(query('.header__welcome strong')?.textContent?.trim()).toBe('Özge');
+  });
+
+  it('restores a persisted session before evaluating the root guard', async () => {
+    localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify({ name: 'Özge' }));
+    start();
+    await navigate('/');
+    expectDashboard();
+    expect(query('.header__avatar')?.textContent?.trim()).toBe('Ö');
+  });
+
+  it('redirects an authenticated user away from login', async () => {
+    TestBed.inject(AuthService).login('Özge');
+    start();
+    await navigate('/login');
+    expectDashboard();
+  });
+
+  it('redirects an unknown authenticated URL to dashboard', async () => {
+    TestBed.inject(AuthService).login('Özge');
+    start();
+    await navigate('/unknown-test-route');
+    expectDashboard();
+  });
+
+  it('allows navigation between protected children for an authenticated user', async () => {
+    TestBed.inject(AuthService).login('Özge');
+    start();
+    await navigate('/dashboard');
+    await navigate('/transactions');
+    expect(router.url).toBe('/transactions');
+    expect(query('app-transactions')).not.toBeNull();
+    expect(query('app-header')).not.toBeNull();
+  });
+
+  it('checks the session again when activating another child under the same layout', async () => {
+    const auth = TestBed.inject(AuthService);
+    auth.login('Özge');
+    start();
+    await navigate('/dashboard');
+    auth.logout();
+    await navigate('/transactions');
+    expectLogin();
+  });
+
+  it('completes login and logout using the real components, service and router', async () => {
+    const financialKeys = [STORAGE_KEYS.TRANSACTIONS, STORAGE_KEYS.BUDGETS, STORAGE_KEYS.GOALS];
+    financialKeys.forEach(key => localStorage.setItem(key, '[]'));
+    start();
+    await navigate('/login');
+    const login = fixture.debugElement.query(By.directive(Login)).componentInstance as Login;
+    login.loginForm.controls.name.setValue('  Özge  ');
+    await login.onSubmit();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expectDashboard();
+    expect(query('.header__welcome strong')?.textContent?.trim()).toBe('Özge');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.AUTH)!)).toEqual({ name: 'Özge' });
+
+    const header = fixture.debugElement.query(By.directive(Header)).componentInstance as Header;
+    // Snapshot the financial data after the layout has initialized.
+    const before = financialKeys.map(key => localStorage.getItem(key));
+    expect(before.every(value => value !== null)).toBe(true);
+    await header.onLogout();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expectLogin();
+    expect(localStorage.getItem(STORAGE_KEYS.AUTH)).toBeNull();
+    expect(financialKeys.map(key => localStorage.getItem(key))).toEqual(before);
+    await navigate('/dashboard');
+    expectLogin();
   });
 });

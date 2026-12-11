@@ -20,13 +20,27 @@
     </div>
   </div>
 
-  <div class="header__user">
-    <div class="header__avatar" aria-hidden="true">
-      {{ userName.charAt(0).toUpperCase() }}
+  <div class="header__actions">
+    <div class="header__user">
+      <div class="header__avatar" aria-hidden="true" [title]="userName()">
+        {{ userInitial() }}
+      </div>
+
+      <p class="header__welcome" [title]="userName()">
+        Hoş geldin, <strong>{{ userName() }}</strong>!
+      </p>
     </div>
 
-    <p class="header__welcome">
-      Hoş geldin, <strong>{{ userName }}</strong>!
-    </p>
+    <button
+      type="button"
+      class="header__logout"
+      aria-label="Çıkış yap"
+      title="Çıkış Yap"
+      (click)="onLogout()"
+    >
+      <svg lucideLogOut [size]="19" [strokeWidth]="1.8" aria-hidden="true"></svg>
+
+      <span class="header__logout-text"> Çıkış Yap </span>
+    </button>
   </div>
 </header>
