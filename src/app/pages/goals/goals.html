@@ -21,7 +21,7 @@
 
     <app-summary-card
       title="Toplam Birikim"
-      [value]="formattedTotalSavings()"
+      [value]="totalSavings() | tryFormat"
       [icon]="walletIcon"
       color="green"
     />
@@ -96,23 +96,10 @@
           <span class="goal-card__label">Mevcut birikim</span>
 
           <p class="goal-card__saved">
-            {{
-              goal.savedAmount.toLocaleString('tr-TR', {
-                maximumFractionDigits: 2,
-              })
-            }}
-            ₺
+            {{ goal.savedAmount | tryFormat }}
           </p>
 
-          <p class="goal-card__target">
-            Hedef:
-            {{
-              goal.targetAmount.toLocaleString('tr-TR', {
-                maximumFractionDigits: 2,
-              })
-            }}
-            ₺
-          </p>
+          <p class="goal-card__target">Hedef: {{ goal.targetAmount | tryFormat }}</p>
         </div>
 
         <div class="goal-card__progress-section">
@@ -139,12 +126,7 @@
             <span>Kalan tutar</span>
 
             <strong>
-              {{
-                goal.remaining.toLocaleString('tr-TR', {
-                  maximumFractionDigits: 2,
-                })
-              }}
-              ₺
+              {{ goal.remaining | tryFormat }}
             </strong>
           </div>
         </div>
@@ -203,12 +185,7 @@
               <p class="savings-form__hint">
                 Ekleyebileceğin maksimum tutar:
                 <strong>
-                  {{
-                    goal.remaining.toLocaleString('tr-TR', {
-                      maximumFractionDigits: 2,
-                    })
-                  }}
-                  ₺
+                  {{ goal.remaining | tryFormat }}
                 </strong>
               </p>
 

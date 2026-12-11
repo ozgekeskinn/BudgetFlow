@@ -10,10 +10,13 @@ import { Modal } from '../../components/modal/modal';
 import { DecimalPipe, registerLocaleData } from '@angular/common';
 import localeTr from '@angular/common/locales/tr';
 
+import { TryFormatPipe } from '../../pipes/try-format-pipe';
+import { CategoryPipe } from '../../pipes/category-pipe';
+
 registerLocaleData(localeTr);
 
 @Component({
-  imports: [Modal, DecimalPipe],
+  imports: [Modal, DecimalPipe, TryFormatPipe, CategoryPipe],
   selector: 'app-budgets',
   styleUrl: './budgets.css',
   templateUrl: './budgets.html',

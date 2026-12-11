@@ -6,10 +6,12 @@ import { DecimalPipe, registerLocaleData } from '@angular/common';
 import localeTr from '@angular/common/locales/tr';
 import { getCurrentMonth } from '../../utils/date.utils';
 
+import { TryFormatPipe } from '../../pipes/try-format-pipe';
+
 registerLocaleData(localeTr);
 
 @Component({
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, TryFormatPipe],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',

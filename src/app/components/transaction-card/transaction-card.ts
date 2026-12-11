@@ -1,8 +1,11 @@
 import { Component, input, output } from '@angular/core';
 import { type Transaction } from '../../models/transaction.model';
 
+import { TryFormatPipe } from '../../pipes/try-format-pipe';
+import { CategoryPipe } from '../../pipes/category-pipe';
+
 @Component({
-  imports: [],
+  imports: [TryFormatPipe, CategoryPipe],
   selector: 'app-transaction-card',
   styleUrl: './transaction-card.css',
   templateUrl: './transaction-card.html',

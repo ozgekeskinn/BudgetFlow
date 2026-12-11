@@ -36,6 +36,33 @@ describe('TransactionCard', () => {
     expect(component).toBeTruthy();
   });
 
+  function displayedText(selector: string): string {
+    return (fixture.nativeElement as HTMLElement).querySelector(selector)?.textContent?.trim() ?? '';
+  }
+
+  it('renders a Turkish income category and a formatted positive amount', () => {
+    expect(displayedText('.transaction-card__category')).toBe('Maaş');
+    expect(displayedText('.transaction-card__amount')).toBe('+35.000,00 ₺');
+  });
+
+  it('renders a Turkish expense category and a formatted negative sign', () => {
+    fixture.componentRef.setInput('transaction', expense);
+    fixture.detectChanges();
+    expect(displayedText('.transaction-card__category')).toBe('Market');
+    expect(displayedText('.transaction-card__amount')).toBe('−1.250,00 ₺');
+  });
+
+  it('updates both pipe outputs when the required input changes', () => {
+    fixture.componentRef.setInput('transaction', { ...expense, category: 'food', amount: 42.5 });
+    fixture.detectChanges();
+    expect(displayedText('.transaction-card__category')).toBe('Yeme İçme');
+    expect(displayedText('.transaction-card__amount')).toBe('−42,50 ₺');
+  });
+
+  it('preserves raw numeric amount and category in the signal input', () => {
+    expect(component.transaction().amount).toBe(35000);
+    expect(component.transaction().category).toBe('salary');
+  });
   it('should render an enabled edit button with type button', () => {
     expect(editButton().textContent?.trim()).toBe('Düzenle');
     expect(editButton().type).toBe('button');

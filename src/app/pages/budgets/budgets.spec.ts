@@ -156,6 +156,18 @@ describe('Budgets', () => {
       expect(cards()).toHaveLength(4);
       expect(element('.budget-count').textContent).toContain('4 bütçe');
     });
+    it('renders Turkish category titles without changing the category keys', () => {
+      expect(cards().map(c => c.querySelector('.budget-card__title')?.textContent?.trim()))
+        .toEqual(['Market', 'Kira', 'Faturalar', 'Ulaşım']);
+      expect(component.budgetSummaries().map(b => b.category)).toEqual(['groceries', 'rent', 'bills', 'transportation']);
+    });
+    it('formats spent, limit, remaining and exceeded amounts exactly once', () => {
+      const market = cards()[0];
+      expect(market.querySelector('.budget-amount__value')?.textContent?.trim()).toBe('1.250,00 ₺');
+      expect(market.querySelector('.budget-amount__limit')?.textContent?.trim()).toBe('3.000,00 ₺ bütçe limiti');
+      expect(market.querySelector('.budget-remaining strong')?.textContent?.trim()).toBe('1.750,00 ₺');
+      expect(cards()[2].querySelector('.budget-remaining strong')?.textContent?.trim()).toBe('150,00 ₺');
+    });
     it('should show the correct status classes and warnings', () => {
       expect(cards()[0].classList.contains('budget-card--normal')).toBe(true);
       expect(cards()[1].classList.contains('budget-card--warning')).toBe(true);

@@ -19,6 +19,8 @@ import {
   LucideCircleAlert,
 } from '@lucide/angular';
 
+import { TryFormatPipe } from '../../pipes/try-format-pipe';
+
 @Component({
   imports: [
     Modal,
@@ -31,6 +33,7 @@ import {
     LucideTrash2,
     LucidePlus,
     LucideCircleAlert,
+    TryFormatPipe,
   ],
   selector: 'app-goals',
   styleUrl: './goals.css',
@@ -73,14 +76,6 @@ export class Goals {
     return this.goalSummaries().filter((goal) => {
       return goal.isCompleted;
     }).length;
-  });
-
-  readonly formattedTotalSavings = computed<string>(() => {
-    const amount = this.totalSavings();
-
-    return `${amount.toLocaleString('tr-TR', {
-      maximumFractionDigits: 2,
-    })} ₺`;
   });
 
   readonly completedGoalsLabel = computed<string>(() => {

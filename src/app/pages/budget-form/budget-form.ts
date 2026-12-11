@@ -16,10 +16,12 @@ import { parsePositiveIntegerId } from '../../utils/id.utils';
 import { Budget, BudgetInput } from '../../models/budget.model';
 import { isExpenseCategory } from '../../utils/transaction.utils';
 
+import { CategoryPipe } from '../../pipes/category-pipe';
+
 export type BudgetLoadError = 'invalid-id' | 'not-found';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, CategoryPipe],
   selector: 'app-budget-form',
   styleUrl: './budget-form.css',
   templateUrl: './budget-form.html',

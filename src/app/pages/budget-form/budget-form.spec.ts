@@ -75,6 +75,13 @@ describe('BudgetForm', () => {
       expect(component.availableCategories).toEqual(EXPENSE_CATEGORIES);
       expect(Array.from(element<HTMLSelectElement>('#category').options).map(o => o.value)).toEqual(['', ...EXPENSE_CATEGORIES]);
     });
+    it('displays Turkish category labels while preserving expense option values', async () => {
+      await setup();
+      const options = Array.from(element<HTMLSelectElement>('#category').options);
+      expect(options.find(o => o.value === 'groceries')?.textContent?.trim()).toBe('Market');
+      expect(options.find(o => o.value === 'rent')?.textContent?.trim()).toBe('Kira');
+      expect(options.map(o => o.value)).toEqual(['', ...EXPENSE_CATEGORIES]);
+    });
     it('should populate all form fields for a valid edit ID', async () => {
       await setup('2');
       expect(component.isEditMode).toBe(true);

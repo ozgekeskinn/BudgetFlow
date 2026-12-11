@@ -14,7 +14,7 @@
 
     <div class="transaction-card__meta">
       <span class="transaction-card__category">
-        {{ transaction().category }}
+        {{ transaction().category | category }}
       </span>
 
       <span aria-hidden="true">·</span>
@@ -27,7 +27,7 @@
 
   <div class="transaction-card__financial">
     <span class="transaction-card__amount">
-      {{ transaction().type === 'income' ? '+' : '−' }}{{ transaction().amount }} ₺
+      {{ transaction().type === 'income' ? '+' : '−' }}{{ transaction().amount | tryFormat }}
     </span>
 
     <span class="transaction-card__type">

@@ -52,41 +52,7 @@
 
               @for (category of availableCategories; track category) {
                 <option [value]="category">
-                  @switch (category) {
-                    @case ('groceries') {
-                      Market
-                    }
-                    @case ('rent') {
-                      Kira
-                    }
-                    @case ('bills') {
-                      Faturalar
-                    }
-                    @case ('transportation') {
-                      Ulaşım
-                    }
-                    @case ('food') {
-                      Yeme İçme
-                    }
-                    @case ('health') {
-                      Sağlık
-                    }
-                    @case ('education') {
-                      Eğitim
-                    }
-                    @case ('shopping') {
-                      Alışveriş
-                    }
-                    @case ('entertainment') {
-                      Eğlence
-                    }
-                    @case ('other-expense') {
-                      Diğer Giderler
-                    }
-                    @default {
-                      {{ category }}
-                    }
-                  }
+                  {{ category | category }}
                 </option>
               }
             </select>

@@ -40,7 +40,7 @@
         >
           <option value="all">Tüm kategoriler</option>
           @for (category of availableCategories(); track category) {
-            <option [value]="category">{{ category }}</option>
+            <option [value]="category">{{ category | category }}</option>
           }
         </select>
       </div>

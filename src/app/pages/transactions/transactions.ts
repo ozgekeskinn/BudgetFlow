@@ -14,11 +14,13 @@ import { Router } from '@angular/router';
 import { Modal } from '../../components/modal/modal';
 import { ToastService } from '../../services/toast-service';
 
+import { CategoryPipe } from '../../pipes/category-pipe';
+
 export type TransactionTypeFilter = 'all' | TransactionType;
 export type TransactionCategoryFilter = 'all' | TransactionCategory;
 
 @Component({
-  imports: [TransactionCard, Modal],
+  imports: [TransactionCard, Modal, CategoryPipe],
   selector: 'app-transactions',
   styleUrl: './transactions.css',
   templateUrl: './transactions.html',

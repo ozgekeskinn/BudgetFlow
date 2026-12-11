@@ -87,11 +87,11 @@ describe('Goals', () => {
     });
     it('should calculate initial totals and labels', () => {
       expect([component.totalGoals(), component.totalSavings(), component.completedGoals()]).toEqual([3, 38000, 1]);
-      expect(component.formattedTotalSavings()).toBe('38.000 ₺');
+      expect(summaryValues()[1]).toBe('38.000,00 ₺');
       expect(component.completedGoalsLabel()).toBe('1 / 3');
     });
     it('should render the three reusable summary cards with initial values', () => {
-      expect(summaryValues()).toEqual(['3', '38.000 ₺', '1 / 3']);
+      expect(summaryValues()).toEqual(['3', '38.000,00 ₺', '1 / 3']);
       expect(Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.goals__summary-grid .summary-card'))
         .map(e => e.getAttribute('data-color'))).toEqual(['blue', 'green', 'purple']);
     });
@@ -101,6 +101,23 @@ describe('Goals', () => {
       expect(cards().map(c => element<HTMLProgressElement>('progress', c).value)).toEqual([60, 25, 100]);
       expect(element<HTMLProgressElement>('progress', cards()[0]).max).toBe(100);
       expect(element('progress', cards()[0]).getAttribute('aria-label')).toContain('Yeni Bilgisayar');
+    });
+    it('formats the saved amount, target and remaining amount in a goal card', () => {
+      const first = card('Yeni Bilgisayar');
+      expect(element('.goal-card__saved', first).textContent?.trim()).toBe('18.000,00 ₺');
+      expect(element('.goal-card__target', first).textContent?.trim()).toBe('Hedef: 30.000,00 ₺');
+      expect(element('.goal-card__remaining strong', first).textContent?.trim()).toBe('12.000,00 ₺');
+    });
+    it('formats zero remaining amount for a completed goal', () => {
+      expect(element('.goal-card__remaining strong', card('Acil Durum Fonu')).textContent?.trim()).toBe('0,00 ₺');
+    });
+    it('formats the maximum savings hint and updates it with actual savings', async () => {
+      await openSavings(1);
+      expect(element('.savings-form__hint strong').textContent?.trim()).toBe('12.000,00 ₺');
+      service.addSavings(1, 250.5);
+      await render();
+      expect(element('.savings-form__hint strong').textContent?.trim()).toBe('11.749,50 ₺');
+      expect(element('.goal-card__saved', card('Yeni Bilgisayar')).textContent?.trim()).toBe('18.250,50 ₺');
     });
     it('should show completion styling without an add-savings button for completed goals', () => {
       const completed = card('Acil Durum Fonu');
@@ -112,7 +129,7 @@ describe('Goals', () => {
     it('should react to a new goal', async () => {
       const goal = service.addGoal({ name: 'Kamera', targetAmount: 1000 }); await render();
       expect(summary(goal.id)).toMatchObject({ remaining: 1000, percentage: 0, isCompleted: false });
-      expect(summaryValues()).toEqual(['4', '38.000 ₺', '1 / 4']);
+      expect(summaryValues()).toEqual(['4', '38.000,00 ₺', '1 / 4']);
       expect(card('Kamera')).toBeTruthy();
     });
     it('should react to changed target and name', async () => {
@@ -123,7 +140,7 @@ describe('Goals', () => {
     it('should react to an edited target completing a goal', async () => {
       service.updateGoal(1, { name: 'Yeni Bilgisayar', targetAmount: 18000 }); await render();
       expect(summary(1).isCompleted).toBe(true);
-      expect(summaryValues()).toEqual(['3', '38.000 ₺', '2 / 3']);
+      expect(summaryValues()).toEqual(['3', '38.000,00 ₺', '2 / 3']);
     });
     it('should react to a completed goal reopening', async () => {
       service.updateGoal(3, { name: 'Acil Durum Fonu', targetAmount: 20000 }); await render();
@@ -133,13 +150,13 @@ describe('Goals', () => {
     });
     it('should format decimal savings with Turkish number formatting', async () => {
       service.addSavings(1, 0.25); await render();
-      expect(component.formattedTotalSavings()).toBe('38.000,25 ₺');
+      expect(component.totalSavings()).toBe(38000.25);
       expect(summaryValues()[1]).toBe('38.000,25 ₺');
     });
     it('should handle an empty goal list with zero totals', async () => {
       deleteAll(); await render();
       expect(component.goalSummaries()).toEqual([]);
-      expect(summaryValues()).toEqual(['0', '0 ₺', '0 / 0']);
+      expect(summaryValues()).toEqual(['0', '0,00 ₺', '0 / 0']);
       expect(cards()).toHaveLength(0);
       expect(element('.goals__empty').textContent).toContain('Henüz bir finansal hedefin yok');
     });
@@ -195,7 +212,7 @@ describe('Goals', () => {
       expect(dialog.open).toBe(false);
       expect(component.pendingDeleteId).toBeNull();
       expect(cards()).toHaveLength(2);
-      expect(summaryValues()).toEqual(['2', '23.000 ₺', '0 / 2']);
+      expect(summaryValues()).toEqual(['2', '23.000,00 ₺', '0 / 2']);
       expect(toast.notification()).toEqual({ type: 'success', title: 'Silme başarılı', message: 'Hedef başarıyla silindi.' });
     });
     it('should ignore confirmation without a pending ID', () => {
@@ -310,14 +327,14 @@ describe('Goals', () => {
       expect(event.defaultPrevented).toBe(true); expect(add).toHaveBeenCalledExactlyOnceWith(1, 5000);
       expect(summary(1)).toMatchObject({ savedAmount: 23000, remaining: 7000, isCompleted: false });
       expect(summary(1).percentage).toBeCloseTo(23000 / 30000 * 100, 8);
-      expect(summaryValues()).toEqual(['3', '43.000 ₺', '1 / 3']);
+      expect(summaryValues()).toEqual(['3', '43.000,00 ₺', '1 / 3']);
       expect(component.activeSavingsGoalId()).toBeNull(); expect(component.savingsAmount.value).toBeNull();
       expect(toast.notification()).toMatchObject({ type: 'success', title: 'Birikim eklendi' });
     });
     it('should complete the goal with exactly the remaining amount', async () => {
       await openSavings(1); component.savingsAmount.setValue(12000); await submitSavings();
       expect(summary(1)).toMatchObject({ savedAmount: 30000, remaining: 0, percentage: 100, isCompleted: true });
-      expect(summaryValues()).toEqual(['3', '50.000 ₺', '2 / 3']);
+      expect(summaryValues()).toEqual(['3', '50.000,00 ₺', '2 / 3']);
       const completed = card('Yeni Bilgisayar');
       expect(completed.classList.contains('goal-card--completed')).toBe(true);
       expect(completed.querySelector('.goal-card__add-savings')).toBeNull();

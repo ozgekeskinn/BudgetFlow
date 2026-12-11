@@ -36,41 +36,7 @@
       >
         <div class="budget-card__header">
           <h2 class="budget-card__title">
-            @switch (budget.category) {
-              @case ('groceries') {
-                Market
-              }
-              @case ('rent') {
-                Kira
-              }
-              @case ('bills') {
-                Faturalar
-              }
-              @case ('transportation') {
-                Ulaşım
-              }
-              @case ('food') {
-                Yeme İçme
-              }
-              @case ('health') {
-                Sağlık
-              }
-              @case ('education') {
-                Eğitim
-              }
-              @case ('shopping') {
-                Alışveriş
-              }
-              @case ('entertainment') {
-                Eğlence
-              }
-              @case ('other-expense') {
-                Diğer Giderler
-              }
-              @default {
-                {{ budget.category }}
-              }
-            }
+            {{ budget.category | category }}
           </h2>
 
           <div class="budget-card__actions">
@@ -106,12 +72,10 @@
           <span class="budget-amount__label"> Toplam harcama </span>
 
           <strong class="budget-amount__value">
-            {{ budget.spent | number: '1.2-2' : 'tr' }} ₺
+            {{ budget.spent | tryFormat }}
           </strong>
 
-          <span class="budget-amount__limit">
-            {{ budget.limit | number: '1.2-2' : 'tr' }} ₺ bütçe limiti
-          </span>
+          <span class="budget-amount__limit"> {{ budget.limit | tryFormat }} bütçe limiti </span>
         </div>
 
         <div class="budget-progress">
@@ -135,11 +99,11 @@
           @if (budget.remaining < 0) {
             <span>Aşılan tutar</span>
 
-            <strong> {{ -budget.remaining | number: '1.2-2' : 'tr' }} ₺ </strong>
+            <strong> {{ -budget.remaining | tryFormat }} </strong>
           } @else {
             <span>Kalan bütçe</span>
 
-            <strong> {{ budget.remaining | number: '1.2-2' : 'tr' }} ₺ </strong>
+            <strong> {{ budget.remaining | tryFormat }} </strong>
           }
         </div>
 

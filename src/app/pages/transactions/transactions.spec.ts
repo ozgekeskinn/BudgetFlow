@@ -55,6 +55,15 @@ describe('Transactions - Listing and filtering', () => {
     expect(component).toBeTruthy();
   });
 
+  it('displays Turkish filter labels but filters using the original category keys', () => {
+    const options = Array.from(element<HTMLSelectElement>('#transaction-category-filter').options);
+    expect(options.find(o => o.value === 'salary')?.textContent?.trim()).toBe('Maaş');
+    expect(options.find(o => o.value === 'groceries')?.textContent?.trim()).toBe('Market');
+    changeSelect('#transaction-category-filter', 'groceries');
+    expect(component.selectedCategory()).toBe('groceries');
+    expect(component.filteredTransactions().map(t => t.id)).toEqual([2, 8]);
+    expect(cards()).toHaveLength(2);
+  });
   it('UT-01: should initialize with all transactions and no active filters', () => {
     expect(component.transactions()).toEqual(service.getAll());
     expect(component.transactions()).toHaveLength(12);

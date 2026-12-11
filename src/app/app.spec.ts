@@ -149,6 +149,45 @@ describe('App - authentication and real route configuration', () => {
     expect(query('app-header')).not.toBeNull();
   });
 
+  // Route integration: verify the real lazy configuration AND the rendered component.
+  it.each([
+    ['/budgets', 'app-budgets', 'Bütçelerim'],
+    ['/budgets/add', 'app-budget-form', 'Bütçe Ekle'],
+    ['/budgets/edit/1', 'app-budget-form', 'Bütçe Düzenle'],
+    ['/goals', 'app-goals', 'Finansal Hedefler'],
+    ['/goals/add', 'app-goal-form', 'Yeni Finansal Hedef'],
+    ['/goals/edit/1', 'app-goal-form', 'Finansal Hedefi Düzenle'],
+    ['/settings', 'app-settings', 'Ayarlar'],
+  ] as const)('loads lazy route %s with the correct page', async (url, selector, title) => {
+    const configured = router.config.find(r => r.path === '')?.children?.find(r => r.path === url.slice(1).replace(/\/1$/, '/:id'));
+    expect(typeof configured?.loadComponent).toBe('function');
+    TestBed.inject(AuthService).login('Özge');
+    start();
+    await navigate(url);
+    expect(router.url).toBe(url);
+    expect(query(selector)).not.toBeNull();
+    expect(query(`${selector} .page__title`)?.textContent?.trim()).toBe(title);
+    expect(query('app-header')).not.toBeNull();
+  });
+
+  it('loads the lazy API users page and completes its HTTP request', async () => {
+    const configured = router.config.find(r => r.path === '')?.children?.find(r => r.path === 'users');
+    expect(typeof configured?.loadComponent).toBe('function');
+    TestBed.inject(AuthService).login('Özge');
+    start();
+    await router.navigateByUrl('/users');
+    fixture.detectChanges();
+    // Flush the pending HTTP request before waiting for fixture stability.
+    const request = http.expectOne('https://jsonplaceholder.typicode.com/users');
+    expect(request.request.method).toBe('GET');
+    request.flush([]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.url).toBe('/users');
+    expect(query('app-users .page__title')?.textContent?.trim()).toBe('API Kullanıcıları');
+    expect(query('.users-result__count')?.textContent?.trim()).toBe('0 kullanıcı bulundu.');
+  });
   it('checks the session again when activating another child under the same layout', async () => {
     const auth = TestBed.inject(AuthService);
     auth.login('Özge');

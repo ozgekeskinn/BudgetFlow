@@ -34,10 +34,12 @@ import { Modal } from '../../components/modal/modal';
 
 import { ToastService } from '../../services/toast-service';
 
+import { CategoryPipe } from '../../pipes/category-pipe';
+
 export type TransactionLoadError = 'invalid-id' | 'not-found';
 
 @Component({
-  imports: [ReactiveFormsModule, Modal],
+  imports: [ReactiveFormsModule, Modal, CategoryPipe],
   selector: 'app-transaction-form',
   styleUrl: './transaction-form.css',
   templateUrl: './transaction-form.html',

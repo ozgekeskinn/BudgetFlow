@@ -240,6 +240,20 @@ describe('TransactionForm', () => {
       expect(categoryOptions()).toEqual(['', ...INCOME_CATEGORIES]);
     });
 
+    it('gider kategorisini Türkçe gösterir ve teknik value değerini korur', async () => {
+      await setup();
+      const options = Array.from(getElement<HTMLSelectElement>('#category').options);
+      expect(options.find(o => o.value === 'groceries')?.textContent?.trim()).toBe('Market');
+      expect(categoryOptions()).toEqual(['', ...EXPENSE_CATEGORIES]);
+    });
+    it('gelir kategorilerini Türkçe gösterir ve teknik value değerini korur', async () => {
+      await setup();
+      await changeSelect('#type', 'income');
+      const options = Array.from(getElement<HTMLSelectElement>('#category').options);
+      expect(options.find(o => o.value === 'salary')?.textContent?.trim()).toBe('Maaş');
+      expect(options.find(o => o.value === 'investment')?.textContent?.trim()).toBe('Yatırım');
+      expect(categoryOptions()).toEqual(['', ...INCOME_CATEGORIES]);
+    });
     it('yeniden gider seçildiğinde gider seçenekleri geri gelir', async () => {
       await setup();
       await changeSelect('#type', 'income');
