@@ -1,10 +1,117 @@
-<section class="page users">
-  <header class="page__header users__header">
-    <h2 class="page__title users__title">
-      {{ pageTitle }}
-    </h2>
-    <p class="page__description users__description">
-      {{ pageDescription }}
-    </p>
+<section class="page users-page">
+  <header class="users-header">
+    <div>
+      <h1 class="page__title">{{ pageTitle }}</h1>
+      <p class="page__description">{{ pageDescription }}</p>
+    </div>
+
+    <button type="button" class="btn btn--primary" [disabled]="isLoading()" (click)="loadUsers()">
+      Yenile
+    </button>
   </header>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="state-card" role="status">
+      <div class="loading-spinner" aria-hidden="true"></div>
+
+      <h2 class="state-card__title">Kullanıcılar yükleniyor...</h2>
+
+      <p class="state-card__description">API'den kullanıcı verileri alınıyor.</p>
+    </div>
+  }
+
+  <!-- Error State -->
+  @else if (error()) {
+    <div class="state-card state-card--error" role="alert">
+      <div class="state-card__icon state-card__icon--error" aria-hidden="true">!</div>
+
+      <h2 class="state-card__title">Kullanıcılar yüklenemedi</h2>
+
+      <p class="state-card__description">
+        {{ error() }}
+      </p>
+
+      <button type="button" class="btn btn--primary" (click)="loadUsers()">Tekrar Dene</button>
+    </div>
+  }
+
+  <!-- Success State -->
+  @else {
+    <div class="users-result">
+      <h2 class="users-result__title">Kullanıcı Listesi</h2>
+
+      <span class="users-result__count"> {{ users().length }} kullanıcı bulundu. </span>
+    </div>
+
+    <div class="users-grid">
+      @for (user of users(); track user.id) {
+        <article class="user-card">
+          <div class="user-card__header">
+            <div class="user-card__avatar" aria-hidden="true">
+              {{ user.name.charAt(0).toUpperCase() }}
+            </div>
+
+            <div class="user-card__identity">
+              <h3 class="user-card__name">
+                {{ user.name }}
+              </h3>
+
+              <p class="user-card__username">@{{ user.username }}</p>
+            </div>
+
+            <span class="user-card__id"> #{{ user.id }} </span>
+          </div>
+
+          <div class="user-card__details">
+            <div class="user-detail">
+              <span class="user-detail__label"> E-posta </span>
+              <span class="user-detail__value">
+                {{ user.email }}
+              </span>
+            </div>
+
+            <div class="user-detail">
+              <span class="user-detail__label"> Telefon </span>
+              <span class="user-detail__value">
+                {{ user.phone }}
+              </span>
+            </div>
+
+            <div class="user-detail">
+              <span class="user-detail__label"> Şehir </span>
+              <span class="user-detail__value">
+                {{ user.address.city }}
+              </span>
+            </div>
+
+            <div class="user-detail">
+              <span class="user-detail__label"> Şirket </span>
+              <span class="user-detail__value">
+                {{ user.company.name }}
+              </span>
+            </div>
+
+            <div class="user-detail">
+              <span class="user-detail__label"> Web Sitesi </span>
+              <span class="user-detail__value">
+                {{ user.website }}
+              </span>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <!-- Empty State -->
+        <div class="state-card state-card--empty">
+          <h2 class="state-card__title">Kullanıcı bulunamadı</h2>
+
+          <p class="state-card__description">API boş bir kullanıcı listesi döndürdü.</p>
+
+          <button type="button" class="btn btn--primary" (click)="loadUsers()">
+            Yeniden Yükle
+          </button>
+        </div>
+      }
+    </div>
+  }
 </section>
