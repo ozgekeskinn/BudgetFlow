@@ -2,52 +2,73 @@ import { Service, inject, signal, computed } from '@angular/core';
 
 import { StorageService } from './storage-service';
 import { STORAGE_KEYS } from '../constants/storage-keys';
-import type { AuthUser } from '../models/auth.model';
 import { isRecord } from '../utils/storage.utils';
+
+import type { AppUser } from '../models/app-user.model';
+import type { AuthUser, AuthSession, RegisterInput, LoginInput } from '../models/auth.model';
+
+import mockUsers from '../data/mock-users.json';
 
 @Service()
 export class AuthService {
   private readonly storageService = inject(StorageService);
+  private readonly users: AppUser[] = mockUsers;
 
-  private readonly currentUserState = signal<AuthUser | null>(this.loadInitialUser());
+  private readonly sessionState = signal<AuthSession | null>(this.loadInitialSession());
 
-  readonly currentUser = this.currentUserState.asReadonly();
+  readonly session = this.sessionState.asReadonly();
 
-  readonly isAuthenticated = computed<boolean>(() => this.currentUserState() !== null);
+  readonly currentUser = computed<AuthUser | null>(() => {
+    const session = this.sessionState();
+    if (!session) return null;
+    const user = this.users.find((user) => user.id === session.userId);
+    return user ? { name: user.name } : null;
+  });
 
-  private loadInitialUser(): AuthUser | null {
+  readonly currentUserId = computed<string | null>(() => {
+    if (!this.currentUser()) return null;
+    return this.sessionState()?.userId ?? null;
+  });
+
+  readonly isAuthenticated = computed<boolean>(() => this.currentUser() !== null);
+
+  private loadInitialSession(): AuthSession | null {
     try {
-      const storedUser = this.storageService.get<unknown>(STORAGE_KEYS.AUTH);
-      if (!isRecord(storedUser)) return null;
+      const storedSession = this.storageService.get<unknown>(STORAGE_KEYS.AUTH);
 
-      if (typeof storedUser['name'] !== 'string') return null;
-      if (storedUser['name'].trim().length === 0) return null;
+      if (!isRecord(storedSession)) return null;
 
-      return {
-        name: storedUser['name'].trim(),
-      };
+      if (typeof storedSession['userId'] !== 'string') return null;
+
+      const userId = storedSession['userId'];
+      if (!userId.trim()) return null;
+
+      const userExist = this.users.some((user) => user.id === userId);
+      if (!userExist) return null;
+
+      return { userId };
     } catch (error: unknown) {
       console.error('Oturum bilgisi okunamadı.', error);
       return null;
     }
   }
 
-  login(name: string): void {
-    const normalizedName = name.trim();
-    if (normalizedName === '') {
-      throw new Error('Kullanıcı adı boş olamaz.');
-    }
+  login(input: LoginInput): void {
+    const email = input.email.trim().toLowerCase();
+    const user = this.users.find((user) => user.email === email);
 
-    const user: AuthUser = {
-      name: normalizedName,
+    if (!user || user.password !== input.password) throw new Error('E-posta veya şifre hatalı.');
+
+    const session: AuthSession = {
+      userId: user.id,
     };
 
-    this.storageService.set(STORAGE_KEYS.AUTH, user);
-    this.currentUserState.set(user);
+    this.storageService.set(STORAGE_KEYS.AUTH, session);
+    this.sessionState.set(session);
   }
 
   logout(): void {
     this.storageService.remove(STORAGE_KEYS.AUTH);
-    this.currentUserState.set(null);
+    this.sessionState.set(null);
   }
 }

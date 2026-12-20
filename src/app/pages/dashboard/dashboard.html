@@ -150,4 +150,27 @@
       </article>
     }
   </section>
+
+  <section class="dashboard__analysis">
+    <h3 class="dashboard__section-title">Genel Bakiye ve Birikimler</h3>
+
+    <p class="dashboard__analysis-description">Tüm zamanlara ait finansal durumun.</p>
+
+    <div class="dashboard__spending-footer">
+      <span>
+        Genel Bakiye:
+        {{ totalBalance() | tryFormat }}
+      </span>
+
+      <span>
+        Birikimlere Ayrılan:
+        {{ reservedSavings() | tryFormat }}
+      </span>
+
+      <strong>
+        Harcanabilir Bakiye:
+        {{ spendableBalance() | tryFormat }}
+      </strong>
+    </div>
+  </section>
 </section>

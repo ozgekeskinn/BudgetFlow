@@ -1,13 +1,17 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
+
+import { ToastService } from '../../services/toast-service';
 import { BudgetService } from '../../services/budget-service';
 import { TransactionService } from '../../services/transaction-service';
-import { Budget, BudgetStatus, BudgetSummary } from '../../models/budget.model';
-import { getCurrentMonth } from '../../utils/date.utils';
-import { Router } from '@angular/router';
-import { ToastService } from '../../services/toast-service';
-import { Modal } from '../../components/modal/modal';
 
-import { DecimalPipe } from '@angular/common';
+import { Budget, BudgetStatus, BudgetSummary } from '../../models/budget.model';
+
+import { getCurrentMonth } from '../../utils/date.utils';
+import { sumMoney } from '../../utils/money.utils';
+
+import { Modal } from '../../components/modal/modal';
 
 import { TryFormatPipe } from '../../pipes/try-format-pipe';
 import { CategoryPipe } from '../../pipes/category-pipe';
@@ -61,12 +65,11 @@ export class Budgets {
         );
       });
 
-      const spent: number = matchingTransactions.reduce((sum, transaction) => {
-        return sum + transaction.amount;
-      }, 0);
+      const spent: number = sumMoney(matchingTransactions.map((transaction) => transaction.amount));
 
-      const remaining: number = budget.limit - spent;
-      const percentage: number = (spent / budget.limit) * 100;
+      const remaining: number = sumMoney([budget.limit, -spent]);
+
+      const percentage: number = budget.limit > 0 ? (spent / budget.limit) * 100 : 0;
 
       let status: BudgetStatus;
       if (percentage > 100) status = 'exceeded';
@@ -114,7 +117,11 @@ export class Budgets {
       }
     } catch (error: unknown) {
       console.error('Bütçe silinirken hata oluştu.', error);
-      this.toastService.show('error', 'Silme işlemi başarısız', 'Bütçe silinirken beklenmeyen bir hata oluştu.');
+      this.toastService.show(
+        'error',
+        'Silme işlemi başarısız',
+        'Bütçe silinirken beklenmeyen bir hata oluştu.',
+      );
     }
   }
 

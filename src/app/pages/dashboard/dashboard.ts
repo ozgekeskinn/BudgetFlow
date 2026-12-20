@@ -14,6 +14,9 @@ import { LucideTrendingUp, LucideTrendingDown, LucideWallet, LucidePercent } fro
 import type { MonthlyFinancialSummary } from '../../models/financial-summary.model';
 
 import { getCurrentMonth, getLastThreeMonths } from '../../utils/date.utils';
+import { sumMoney } from '../../utils/money.utils';
+
+import { GoalService } from '../../services/goal-service';
 
 @Component({
   imports: [DecimalPipe, TryFormatPipe, SummaryCard, DatePipe],
@@ -26,6 +29,9 @@ export class Dashboard {
   pageDescription: string = 'Finansal durumunu tek bir ekrandan takip et.';
 
   private readonly transactionService = inject(TransactionService);
+  private readonly goalService = inject(GoalService);
+
+  readonly goals = this.goalService.goals;
   readonly transactions = this.transactionService.transactions;
   readonly selectedMonth = signal<string>(getCurrentMonth());
 
@@ -44,21 +50,41 @@ export class Dashboard {
 
   // Toplam gelir
   readonly totalIncome = computed<number>(() => {
-    return this.monthlyTransactions()
-      .filter((transaction) => transaction.type === 'income')
-      .reduce((sum, transaction) => sum + transaction.amount, 0);
+    return sumMoney(
+      this.monthlyTransactions()
+        .filter((transaction) => transaction.type === 'income')
+        .map((transaction) => transaction.amount),
+    );
   });
 
   // Toplam gider
   readonly totalExpense = computed<number>(() => {
-    return this.monthlyTransactions()
-      .filter((transaction) => transaction.type === 'expense')
-      .reduce((sum, transaction) => sum + transaction.amount, 0);
+    return sumMoney(
+      this.monthlyTransactions()
+        .filter((transaction) => transaction.type === 'expense')
+        .map((transaction) => transaction.amount),
+    );
   });
 
   // Kalan bakiye
   readonly balance = computed<number>(() => {
-    return this.totalIncome() - this.totalExpense();
+    return sumMoney([this.totalIncome(), -this.totalExpense()]);
+  });
+
+  readonly totalBalance = computed<number>(() => {
+    return sumMoney(
+      this.transactions().map((transaction) =>
+        transaction.type === 'income' ? transaction.amount : -transaction.amount,
+      ),
+    );
+  });
+
+  readonly reservedSavings = computed<number>(() => {
+    return sumMoney(this.goals().map((goal) => goal.savedAmount));
+  });
+
+  readonly spendableBalance = computed<number>(() => {
+    return sumMoney([this.totalBalance(), -this.reservedSavings()]);
   });
 
   // Harcama oranı
@@ -81,19 +107,23 @@ export class Dashboard {
         return transaction.date.startsWith(month);
       });
 
-      const income = monthlyTransactions
-        .filter((transaction) => transaction.type === 'income')
-        .reduce((sum, transaction) => sum + transaction.amount, 0);
+      const income = sumMoney(
+        monthlyTransactions
+          .filter((transaction) => transaction.type === 'income')
+          .map((transaction) => transaction.amount),
+      );
 
-      const expense = monthlyTransactions
-        .filter((transaction) => transaction.type === 'expense')
-        .reduce((sum, transaction) => sum + transaction.amount, 0);
+      const expense = sumMoney(
+        monthlyTransactions
+          .filter((transaction) => transaction.type === 'expense')
+          .map((transaction) => transaction.amount),
+      );
 
       return {
         month,
         income,
         expense,
-        balance: income - expense,
+        balance: sumMoney([income, -expense]),
       };
     });
   });

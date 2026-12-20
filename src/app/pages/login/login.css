@@ -46,6 +46,7 @@
 
 .login-brand__content {
   max-width: 540px;
+  margin-block: auto;
 }
 
 .login-brand__eyebrow {
@@ -183,7 +184,8 @@
   font: inherit;
   font-size: 15px;
   outline: none;
-  transition: border-color 0.2s,
+  transition:
+    border-color 0.2s,
     box-shadow 0.2s;
 }
 
@@ -232,7 +234,8 @@
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s,
+  transition:
+    background-color 0.2s,
     transform 0.2s;
 }
 

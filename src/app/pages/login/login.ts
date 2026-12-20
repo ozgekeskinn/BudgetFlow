@@ -19,9 +19,13 @@ export class Login {
   private readonly router = inject(Router);
 
   readonly loginForm = new FormGroup({
-    name: new FormControl<string>('', {
+    email: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/\S/)],
+      validators: [Validators.required, Validators.email],
+    }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
     }),
   });
 
@@ -35,15 +39,16 @@ export class Login {
       return;
     }
 
-    const { name } = this.loginForm.getRawValue();
+    const input = this.loginForm.getRawValue();
 
     try {
-      this.authService.login(name);
+      this.authService.login(input);
       const navigated = await this.router.navigate(['/dashboard']);
       if (!navigated) throw new Error('Dashboard sayfasına yönlendirme yapılamadı.');
     } catch (error: unknown) {
-      console.error('İşlem tamamlanamadı. Lütfen tekrar deneyin.', error);
-      this.submitError.set('İşlem tamamlanamadı. Lütfen tekrar deneyin.');
+      this.submitError.set(
+        error instanceof Error ? error.message : 'Giriş işlemi sırasında bir hata oluştu.',
+      );
     }
   }
 }

@@ -22,6 +22,8 @@ import {
 import { TryFormatPipe } from '../../pipes/try-format-pipe';
 import { DecimalPipe } from '@angular/common';
 
+import { sumMoney } from '../../utils/money.utils';
+
 @Component({
   imports: [
     Modal,
@@ -53,7 +55,8 @@ export class Goals {
 
   readonly goalSummaries = computed<GoalSummary[]>(() => {
     return this.goals().map((goal) => {
-      const remaining: number = Math.max(goal.targetAmount - goal.savedAmount, 0);
+      const remaining: number = Math.max(sumMoney([goal.targetAmount, -goal.savedAmount]), 0);
+
       const percentage: number = (goal.savedAmount / goal.targetAmount) * 100;
       const isCompleted: boolean = goal.savedAmount >= goal.targetAmount;
 
@@ -69,9 +72,7 @@ export class Goals {
   readonly totalGoals = computed<number>(() => this.goals().length);
 
   readonly totalSavings = computed<number>(() => {
-    return this.goals().reduce((sum, goal) => {
-      return sum + goal.savedAmount;
-    }, 0);
+    return sumMoney(this.goals().map((goal) => goal.savedAmount));
   });
 
   readonly completedGoals = computed<number>(() => {
